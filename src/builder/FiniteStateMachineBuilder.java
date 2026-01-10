@@ -131,6 +131,7 @@ public class FiniteStateMachineBuilder <E, C>{
         private List<Transition<E, C>> transitions = new ArrayList<>();
         private List<TransitionBuilder> transitionBuilders = new ArrayList<>();
         private FiniteStateMachineBuilder<E, C> parentBuilder;
+        private boolean endState = false;
 
         public StateBuilder(String name, FiniteStateMachineBuilder<E, C> parentBuilder){
             this.name = name;
@@ -147,11 +148,16 @@ public class FiniteStateMachineBuilder <E, C>{
             return this;
         }
 
+        public StateBuilder endState(){
+            this.endState = true;
+            return this;
+        }
+
         public TransitionBuilder addTransition(){
             return new TransitionBuilder(this);
         }
 
-        public FiniteStateMachineBuilder<E, C> endState(){
+        public FiniteStateMachineBuilder<E, C> endStateConfigure(){
             parentBuilder.addStateBuilder(this);
             return parentBuilder;
         }
@@ -161,7 +167,7 @@ public class FiniteStateMachineBuilder <E, C>{
         }
 
         public State<E, C> build(){
-            return new State<>(name, entryAction);
+            return new State<>(name, entryAction, endState);
         }
 
         public List<Transition<E, C>> buildTransitions(Map<String, State<E, C>> stateMap){
