@@ -11,7 +11,7 @@ public class Delay {
         this.delay = delay;
     }
 
-    public long getDelay() {
+    public long getDelayValue() {
         return delay;
     }
 }
