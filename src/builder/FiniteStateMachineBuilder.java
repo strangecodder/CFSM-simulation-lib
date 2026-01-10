@@ -4,6 +4,7 @@ import components.FiniteStateMachine;
 import components.State;
 import components.Transition;
 import util.Context;
+import util.Delay;
 import util.Event;
 
 import java.util.ArrayList;
@@ -20,11 +21,7 @@ public class FiniteStateMachineBuilder <E, C>{
 
     private List<StateBuilder> stateBuilders;
 
-    // private TransitionBuilder<E, C> transitionBuilder;
-
     private Map<String, State<E, C>> stateMap;
-
-    private StateBuilder stateBuilder;
 
     public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
         return new FiniteStateMachineBuilder<>();
@@ -61,7 +58,6 @@ public class FiniteStateMachineBuilder <E, C>{
         }
 
         for(StateBuilder sb : stateBuilders){
-            // State<E, C> sourceState = stateMap.get();
             List<Transition<E, C>>  transitions = sb.buildTransitions(stateMap);
             stateMap.get(sb.name).setTransitions(transitions);
         }
@@ -74,7 +70,9 @@ public class FiniteStateMachineBuilder <E, C>{
     public class TransitionBuilder{
         private E  event;
         private String destinationStateName;
-        private State<E, C> destinationState;
+        private Delay delay;
+        private List<Transition<E, C>> transitions;
+        //private State<E, C> destinationState;
         private Consumer<Context<C>> action;
         private Predicate<Context<C>> condition;
         private final StateBuilder parentBuilder;
@@ -98,18 +96,19 @@ public class FiniteStateMachineBuilder <E, C>{
             return this;
         }
 
+        public TransitionBuilder withDelay(long delay){
+            this.delay = new Delay(delay);
+            return this;
+        }
+
         public TransitionBuilder to(String stateName){
             destinationStateName = stateName;
             return this;
         }
 
-        public void to(State<E, C> state){
-            destinationState = state;
-        }
-
-        public TransitionBuilder endConfigure(){
+        public StateBuilder endConfigure(){
             parentBuilder.addTransitionBuilder(this);
-            return new TransitionBuilder(parentBuilder);
+            return parentBuilder;
         }
 
         private String getDestinationStateName(){
@@ -117,7 +116,7 @@ public class FiniteStateMachineBuilder <E, C>{
         }
 
         public Transition<E, C> build(State<E, C> destinationState){
-            return new Transition<E, C>(destinationState, action, condition, event);
+            return new Transition<E, C>(destinationState, action, condition, event, delay);
         }
 
     }
