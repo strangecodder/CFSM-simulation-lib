@@ -1,11 +1,25 @@
 package util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Context <C>{
     private C data;
+    // todo: последовательность действий
+    private List<Object> eventSequency;
     private Object payload;
 
     public Context(C data){
         this.data = data;
+        this.eventSequency = new ArrayList<>();
+    }
+
+    public void addAction(Object action){
+        eventSequency.add(action);
+    }
+
+    public String getActionSequence(){
+        return  eventSequency.toString();
     }
 
     public C getData() {
