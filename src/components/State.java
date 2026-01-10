@@ -11,11 +11,12 @@ public class State <E, C>{
     private List<Transition<E, C>> transitions;
 
     private final Function<Context<C>, Event<E>> entryAction;
+    private final boolean endState;
 
-    public State(String stateName, Function<Context<C>, Event<E>> entryAction){
+    public State(String stateName, Function<Context<C>, Event<E>> entryAction, boolean endState) {
         this.stateName = stateName;
-        this.transitions = transitions;
         this.entryAction = entryAction;
+        this.endState = endState;
     }
 
     public String getStateName() {
@@ -32,5 +33,9 @@ public class State <E, C>{
 
     public void setTransitions(List<Transition<E, C>> transitions) {
         this.transitions = transitions;
+    }
+
+    public boolean isEndState() {
+        return endState;
     }
 }
