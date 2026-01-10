@@ -1,18 +1,15 @@
 package components;
 
 import util.Context;
-import util.Event;
+import util.Delay;
 
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class Transition <E, C>{
     private final State<E, C> toState;
-    // todo: подумать над этим
-    // private final State<E, C> fromState;
-    // private final Function<Context<C>, Event<E>> entryAction;
     private final E event;
+    private Delay delay;
     private final Consumer<Context<C>> action;
     private final Predicate<Context<C>> condition;
 
@@ -21,6 +18,14 @@ public class Transition <E, C>{
         this.action = action;
         this.condition = condition;
         this.event = event;
+    }
+
+    public  Transition(State<E, C> toState, Consumer<Context<C>> action,Predicate<Context<C>> condition, E event, Delay delay) {
+        this.toState = toState;
+        this.action = action;
+        this.condition = condition;
+        this.event = event;
+        this.delay = delay;
     }
 
     public Consumer<Context<C>> getAction() {
