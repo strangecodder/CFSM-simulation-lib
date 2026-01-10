@@ -49,6 +49,10 @@ public class FiniteStateMachine <E, C>{
             currentState.getEntryAction().apply(context);
         }
 
+        if( currentState.isEndState() ){
+            return;
+        }
+
         List<Transition<E, C>> availableTransitions = currentState.getTransitions().stream()
                 .filter(tr -> tr.getCondition() == null || tr.getCondition().test(context))
                 .toList();
