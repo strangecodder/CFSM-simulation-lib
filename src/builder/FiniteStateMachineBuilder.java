@@ -8,6 +8,7 @@ import util.Delay;
 import util.Event;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -16,12 +17,13 @@ import java.util.function.Predicate;
 
 public class FiniteStateMachineBuilder <E, C>{
     private String initialStateName;
-    private List<Transition<E, C>> transitions;
-    private List<State<E, C>> states;
+    private List<Transition<E, C>> transitions = new ArrayList<>();
+    private List<State<E, C>> states = new ArrayList<>();
 
-    private List<StateBuilder> stateBuilders;
+    private List<StateBuilder> stateBuilders = new ArrayList<>();
 
-    private Map<String, State<E, C>> stateMap;
+    private Map<String, State<E, C>> stateMap = new HashMap<>();
+    private C context;
 
     public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
         return new FiniteStateMachineBuilder<>();
@@ -30,6 +32,11 @@ public class FiniteStateMachineBuilder <E, C>{
     public StateBuilder initialState(String stateName){
         initialStateName = stateName;
         return new StateBuilder(stateName, this);
+    }
+
+    public FiniteStateMachineBuilder<E, C> initialContext(C context){
+        this.context = context;
+        return this;
     }
 
     public StateBuilder state(String name){
@@ -62,7 +69,7 @@ public class FiniteStateMachineBuilder <E, C>{
             stateMap.get(sb.name).setTransitions(transitions);
         }
 
-        return new FiniteStateMachine<>(stateMap.get(initialStateName), states, transitions);
+        return new FiniteStateMachine<>(stateMap.get(initialStateName), states, transitions, context);
     }
 
     //todo: в методе build будет связываться это всё
@@ -71,8 +78,6 @@ public class FiniteStateMachineBuilder <E, C>{
         private E  event;
         private String destinationStateName;
         private Delay delay;
-        private List<Transition<E, C>> transitions;
-        //private State<E, C> destinationState;
         private Consumer<Context<C>> action;
         private Predicate<Context<C>> condition;
         private final StateBuilder parentBuilder;
@@ -118,13 +123,12 @@ public class FiniteStateMachineBuilder <E, C>{
         public Transition<E, C> build(State<E, C> destinationState){
             return new Transition<E, C>(destinationState, action, condition, event, delay);
         }
-
     }
 
     public class StateBuilder{
         private String name;
         private Function<Context<C>, Event<E>> entryAction;
-        private List<Transition<E, C>> transitions;
+        private List<Transition<E, C>> transitions = new ArrayList<>();
         private List<TransitionBuilder> transitionBuilders = new ArrayList<>();
         private FiniteStateMachineBuilder<E, C> parentBuilder;
 
@@ -136,7 +140,7 @@ public class FiniteStateMachineBuilder <E, C>{
         public StateBuilder entryAction(Function<Context<C>, Event<E>> entryAction){
             this.entryAction = entryAction;
 
-            if(entryAction != null){
+            if(entryAction == null){
                 throw new RuntimeException("entryAction is null");
             }
 
@@ -171,7 +175,6 @@ public class FiniteStateMachineBuilder <E, C>{
                 }else {
                     // exception
                 }
-
 
                 transitions.add(transitionBuilder.build( state ));
             }
