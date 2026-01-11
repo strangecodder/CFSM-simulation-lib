@@ -1,5 +1,5 @@
 import builder.FiniteStateMachineBuilder;
-import components.FiniteStateMachine;
+import playback.realtime.FiniteStateMachine;
 import util.Event;
 
 enum ServerEvent {
@@ -24,12 +24,20 @@ class ClientContext {
 public class Example {
     public static void main(String[] args) {
         FiniteStateMachine<ServerEvent, ClientContext> fsm = FiniteStateMachineBuilder.<ServerEvent, ClientContext>builder()
-                .state("Idle")
-                .entryAction(context -> {
-                    System.out.println("Received request");
-                    return new Event<>(ServerEvent.RECEIVE_REQUEST);
-                })
-                .endState()
+                .initialState("Idle")
+                    .entryAction(context -> {
+                        System.out.println("Received request");
+                        return new Event<>(ServerEvent.RECEIVE_REQUEST);
+                    })
+                    .addTransition()
+                        .to("State_1")
+                        .onEvent(ServerEvent.RECEIVE_REQUEST)
+                        .onCondition(context ->{
+                            return context.getData().currentRequestId == 1;
+                        })
+                        .withDelay(4000)
+                    .endConfigure()
+                .endStateConfigure()
                 .build();
 
 

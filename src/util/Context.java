@@ -18,7 +18,7 @@ public class Context <C>{
         eventSequency.add(action);
     }
 
-    public String getActionSequence(){
+    public String getEventSequence(){
         return  eventSequency.toString();
     }
 

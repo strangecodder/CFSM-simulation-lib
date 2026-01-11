@@ -128,6 +128,7 @@ public class FiniteStateMachineBuilder <E, C>{
     public class StateBuilder{
         private String name;
         private Function<Context<C>, Event<E>> entryAction;
+        private Consumer<Context<C>> endStateAction;
         private List<Transition<E, C>> transitions = new ArrayList<>();
         private List<TransitionBuilder> transitionBuilders = new ArrayList<>();
         private FiniteStateMachineBuilder<E, C> parentBuilder;
@@ -153,6 +154,13 @@ public class FiniteStateMachineBuilder <E, C>{
             return this;
         }
 
+        // метод для отправки сигнала вне автомата
+        public StateBuilder endState(Consumer<Context<C>> action){
+            this.endState = true;
+            endStateAction = action;
+            return this;
+        }
+
         public TransitionBuilder addTransition(){
             return new TransitionBuilder(this);
         }
@@ -167,7 +175,7 @@ public class FiniteStateMachineBuilder <E, C>{
         }
 
         public State<E, C> build(){
-            return new State<>(name, entryAction, endState);
+            return new State<>(name, entryAction, endState, endStateAction);
         }
 
         public List<Transition<E, C>> buildTransitions(Map<String, State<E, C>> stateMap){

@@ -2,6 +2,7 @@ package playback.realtime;
 
 import components.State;
 import components.Transition;
+import exceptions.DeadlockException;
 import util.Context;
 
 import java.util.List;
@@ -40,18 +41,20 @@ public class FiniteStateMachine <E, C>{
 
     public void start(){
         if( initialState == null || initialState!=currentState){
-            //todo: подумать то писать
+            throw new IllegalStateException("Cannot start state with initial state");
         }
         action();
     }
 
     private void action(){
-
         if( currentState.getEntryAction()!=null){
             currentState.getEntryAction().apply(context);
         }
 
         if( currentState.isEndState() ){
+            if(currentState.getEndStateAction() != null ){
+                currentState.getEndStateAction().accept(context);
+            }
             return;
         }
 
@@ -59,15 +62,14 @@ public class FiniteStateMachine <E, C>{
                 .filter(tr -> tr.getCondition() == null || tr.getCondition().test(context))
                 .toList();
 
-        // todo: deadlock если не endState и дальше не идёт
+        // todo: учесть возможность прослушки канала
         if(availableTransitions.isEmpty() ){
-            //exception
-            return;
+            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
         }
 
         //todo: недетерминированный тоже exception выкинуть
+        //todo: посмотреть про блок схему Томпсона
         if( availableTransitions.size() > 1 ){
-            // exception
             return;
         }
 
