@@ -24,7 +24,7 @@ public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<FiniteS
         return this;
     }
 
-    public StateBuilder<E,C,?> state(String name){
+    public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>> state(String name){
         return new StateBuilder<>(name, this);
     }
 
