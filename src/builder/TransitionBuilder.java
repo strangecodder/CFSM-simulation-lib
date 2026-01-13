@@ -24,8 +24,9 @@ public class TransitionBuilder<E, C, T extends AbstractFSMBuilder<T,E,C>>{
     private final StateBuilder<E,C,T> parentBuilder;
     private Function<Context<C>, Object> sendAction;
 
-    public TransitionBuilder(StateBuilder<E,C,T> parentBuilder, String sourceState){
+    public TransitionBuilder(StateBuilder<E,C,T> parentBuilder, String sourceStateName){
         this.parentBuilder = parentBuilder;
+        this.sourceStateName = sourceStateName;
     }
 
     public TransitionBuilder<E,C,T> onEvent(E event){
