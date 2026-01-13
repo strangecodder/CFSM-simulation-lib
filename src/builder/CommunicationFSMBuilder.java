@@ -5,6 +5,7 @@ import components.FiniteStateMachine;
 import components.State;
 import components.Transition;
 import exceptions.InitialStateException;
+import util.Context;
 
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,7 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<Communicati
     }
 
     public CommunicationFSMBuilder<E, C> initialContext(C context){
-        this.context = context;
+        this.context = new Context<>(context);
         return this;
     }
 
@@ -41,7 +42,7 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<Communicati
                    .filter(transition -> transition.getChannel()!=null)
                    .forEach(transition -> channelMap.put(transition,(Channel<Object>) transition.getChannel()));
 
-        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions );
+        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions,context );
     }
 
 }
