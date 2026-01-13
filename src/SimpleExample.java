@@ -46,9 +46,7 @@ public class SimpleExample {
                         .withAction(context->{
                             System.out.println("В переходе события EVENT_1");
                         })
-                        .onCondition(context->{
-                            return context.getData().getCounter() != 0;
-                        })
+                        .onCondition(context-> context.getData().getCounter() != 0 )
                         //.withDelay(4000)
                         .endConfigure()
                     .addTransition()
@@ -57,9 +55,7 @@ public class SimpleExample {
                         .withAction(context->{
                             System.out.println("В переходе события EVENT_4");
                         })
-                        .onCondition(context->{
-                            return context.getData().getCounter() == 0;
-                        })
+                        .onCondition(context-> context.getData().getCounter() == 0 )
                         .withDelay(3000)
                         .endConfigure()
                 .endStateConfigure()
@@ -105,6 +101,7 @@ public class SimpleExample {
                 .build();
 
         fsm.start();
+
         System.out.println(eventList.toString());
     }
 
