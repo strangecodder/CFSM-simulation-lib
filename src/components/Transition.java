@@ -9,7 +9,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class Transition <E, C>{
-    private final State<E, C> destinationState;
+    private final String sourceState;
+    private final String destinationState;
+    //private final State<E, C> destinationState;
     private final E event;
     private Delay delay;
     private CommunicationType communicationType;
@@ -18,18 +20,18 @@ public class Transition <E, C>{
     private final Predicate<Context<C>> condition;
     private Function<Context<C>, Object> sendAction;
 
-    public  Transition(State<E, C> destinationState, Consumer<Context<C>> action,Predicate<Context<C>> condition, E event) {
-        this.destinationState = destinationState;
-        this.action = action;
-        this.condition = condition;
-        this.event = event;
-    }
+    public Transition(String sourceState,
+                      String destinationState,
+                      E event,
+                      Consumer<Context<C>> action,
+                      Predicate<Context<C>> condition,
 
-    public  Transition(State<E, C> destinationState, Consumer<Context<C>> action,Predicate<Context<C>> condition, E event, Delay delay) {
+                      Delay delay) {
+        this.sourceState = sourceState;
         this.destinationState = destinationState;
+        this.event = event;
         this.action = action;
         this.condition = condition;
-        this.event = event;
         this.delay = delay;
     }
 
@@ -49,7 +51,7 @@ public class Transition <E, C>{
         return delay;
     }
 
-    public State<E, C> getDestinationState() {
+    public String getDestinationState() {
         return destinationState;
     }
 
