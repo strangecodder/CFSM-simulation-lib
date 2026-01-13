@@ -2,6 +2,7 @@ package builder;
 
 import components.State;
 import components.Transition;
+import util.Context;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,8 +13,7 @@ public abstract class AbstractFSMBuilder<T extends AbstractFSMBuilder<T,E,C>,E,C
     protected String initialStateName;
     protected final List<Transition<E, C>> transitions = new ArrayList<>();
     protected final Map<String, State<E, C>> stateMap = new HashMap<>();
-
-    protected C context;
+    protected Context<C> context;
 
     public AbstractFSMBuilder(){}
 
