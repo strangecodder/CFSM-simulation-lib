@@ -22,6 +22,10 @@ public class Context <C>{
         return  eventSequency.toString();
     }
 
+    public void resetSequence(){
+        eventSequency.clear();
+    }
+
     public C getData() {
         return data;
     }
