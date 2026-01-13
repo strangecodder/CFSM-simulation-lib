@@ -4,6 +4,7 @@ import components.FiniteStateMachine;
 import components.State;
 import components.Transition;
 import exceptions.InitialStateException;
+import util.Context;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<FiniteS
     }
 
     public FiniteStateMachineBuilder<E, C> initialContext(C context){
-        this.context = context;
+        this.context = new Context<>(context);
         return this;
     }
 
@@ -33,7 +34,7 @@ public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<FiniteS
             throw new InitialStateException("Initial state name is null");
         }
 
-        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions );
+        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions, context );
     }
 
     @Override
