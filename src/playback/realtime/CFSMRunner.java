@@ -102,19 +102,23 @@ public class CFSMRunner<E,C> implements Runnable {
         //transition.getAction().accept(context);
 
         if( transition.getCommunicationType().equals(CommunicationType.RECEIVE) ){
-            transition.getAction().accept(context);
+            //transition.getAction().accept(context);
 
-            if( context.getPayload() == null && !context.getPayload().equals(transition.getEvent())){
-                context.setPayload(null);
-                return;
+            if(!transition.getChannel().getQueue().isEmpty()){
+
             }
+
+//            if( context.getPayload() == null && !context.getPayload().equals(transition.getEvent())){
+//                context.setPayload(null);
+//                return;
+//            }
 
         }else if( transition.getCommunicationType().equals(CommunicationType.SEND) ){
             //todo: отсылка
             Object payload = null;
             try {
                 payload = transition.getSendAction().apply(context);
-                transition.getChannel().send( new Message<>( payload ) );
+                transition.getChannel().send( payload );
             }catch (Exception e){
                 e.printStackTrace();
                 throw new RuntimeException();

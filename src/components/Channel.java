@@ -12,9 +12,9 @@ public class Channel <P>{
         queue.add(new Message<>(payload));
     }
 
-    public void send(Message<P> message){
-        queue.add(message);
-    }
+//    public void send(Message<P> message){
+//        queue.add(message);
+//    }
 
     public Channel(String name) {
         this.name = name;
