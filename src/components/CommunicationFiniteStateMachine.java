@@ -5,6 +5,7 @@ import builder.FiniteStateMachineBuilder;
 import util.CommunicationType;
 import util.Context;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -13,6 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class CommunicationFiniteStateMachine<E, C> extends AbstractFSM<E,C> {
     private String name;
+    private Map<State<E,C>,Transition<E,C>> transitionsMap;
     private Map<Transition<E,C>, Channel<Object>> channels;
     private CommunicationType communicationPriority = CommunicationType.RECEIVE;
 
@@ -29,7 +31,10 @@ public class CommunicationFiniteStateMachine<E, C> extends AbstractFSM<E,C> {
         this.communicationPriority = communicationPriority;
     }
 
-//    public void start() {
+    public CommunicationType getCommunicationPriority() {
+        return communicationPriority;
+    }
+    //    public void start() {
 //        if(running.compareAndSet(false,true)){
 //            executor.submit(this);
 //        }
