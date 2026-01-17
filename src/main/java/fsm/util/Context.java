@@ -1,4 +1,4 @@
-package util;
+package fsm.util;
 
 import java.util.ArrayList;
 import java.util.List;

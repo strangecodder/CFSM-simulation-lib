@@ -1,6 +1,6 @@
-package components;
+package fsm.components;
 
-import util.Context;
+import fsm.util.Context;
 
 import java.util.List;
 import java.util.function.Consumer;

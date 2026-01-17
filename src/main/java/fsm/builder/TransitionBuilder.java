@@ -1,11 +1,11 @@
-package builder;
+package fsm.builder;
 
-import components.Channel;
-import components.Message;
-import components.Transition;
-import util.CommunicationType;
-import util.Context;
-import util.Delay;
+import fsm.components.Channel;
+import fsm.components.Message;
+import fsm.components.Transition;
+import fsm.util.CommunicationType;
+import fsm.util.Context;
+import fsm.util.Delay;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -94,7 +94,12 @@ public class TransitionBuilder<E, C, T extends AbstractFSMBuilder<T,E,C>>{
 
     public StateBuilder<E,C,T> endConfigure(){
         Transition<E, C> transition = new Transition<>( sourceStateName, destinationStateName, event, action, condition, delay );
-        transition.setChannel(channel);
+
+        if( communicationType!=null){
+            transition.setChannel( ( Channel<Object> )channel);
+        }
+
+
         transition.setCommunicationType(communicationType);
         transition.setSendAction(sendAction);
 

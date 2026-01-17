@@ -1,16 +1,10 @@
-package components;
+package fsm.components;
 
-import builder.AbstractFSMBuilder;
-import builder.FiniteStateMachineBuilder;
-import util.CommunicationType;
-import util.Context;
+import fsm.util.CommunicationType;
+import fsm.util.Context;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class CommunicationFiniteStateMachine<E, C> extends AbstractFSM<E,C> {
     private String name;

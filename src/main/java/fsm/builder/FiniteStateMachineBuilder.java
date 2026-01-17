@@ -1,10 +1,10 @@
-package builder;
+package fsm.builder;
 
-import components.FiniteStateMachine;
-import components.State;
-import components.Transition;
-import exceptions.InitialStateException;
-import util.Context;
+import fsm.components.FiniteStateMachine;
+import fsm.components.State;
+import fsm.components.Transition;
+import fsm.exceptions.InitialStateException;
+import fsm.util.Context;
 
 import java.util.List;
 

@@ -1,24 +1,22 @@
-package builder;
+package fsm.builder;
 
-import components.Channel;
-import components.FiniteStateMachine;
-import components.State;
-import components.Transition;
-import exceptions.InitialStateException;
-import util.Context;
+import fsm.components.Channel;
+import fsm.components.CommunicationFiniteStateMachine;
+import fsm.components.Transition;
+import fsm.exceptions.InitialStateException;
+import fsm.util.Context;
 
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<CommunicationFSMBuilder<E,C> ,E,C> {
     private final Map<Transition<E, C>, Channel<Object>> channelMap = new ConcurrentHashMap<>();
 
-    public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
-        return new FiniteStateMachineBuilder<>();
+    public static <E, C> CommunicationFSMBuilder<E, C> builder(){
+        return new CommunicationFSMBuilder<>();
     }
 
-    public StateBuilder<E,C,?> initialState(String stateName){
+    public StateBuilder<E,C,CommunicationFSMBuilder<E,C>> initialState(String stateName){
         initialStateName = stateName;
         return new StateBuilder<>(stateName, this);
     }
@@ -28,11 +26,11 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<Communicati
         return this;
     }
 
-    public StateBuilder<E,C,?> state(String name){
+    public StateBuilder<E,C,CommunicationFSMBuilder<E,C>> state(String name){
         return new StateBuilder<>(name, this);
     }
 
-    public FiniteStateMachine<E,C> build(){
+    public CommunicationFiniteStateMachine<E,C> build(){
 
         if(!stateMap.containsKey(initialStateName)){
             throw new InitialStateException("Initial state name is null");
@@ -42,7 +40,7 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<Communicati
                    .filter(transition -> transition.getChannel()!=null)
                    .forEach(transition -> channelMap.put(transition,(Channel<Object>) transition.getChannel()));
 
-        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions,context );
+        return new CommunicationFiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions,context,channelMap );
     }
 
 }

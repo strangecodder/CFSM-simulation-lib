@@ -1,9 +1,8 @@
-package builder;
+package fsm.builder;
 
-import components.AbstractFSM;
-import components.State;
-import components.Transition;
-import util.Context;
+import fsm.components.State;
+import fsm.components.Transition;
+import fsm.util.Context;
 
 import java.util.ArrayList;
 import java.util.List;

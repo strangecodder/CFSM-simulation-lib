@@ -1,8 +1,8 @@
-package components;
+package fsm.components;
 
-import util.CommunicationType;
-import util.Context;
-import util.Delay;
+import fsm.util.CommunicationType;
+import fsm.util.Context;
+import fsm.util.Delay;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -14,7 +14,7 @@ public class Transition <E, C>{
     private final E event;
     private Delay delay;
     private CommunicationType communicationType;
-    private Channel<?> channel;
+    private Channel<Object> channel;
     private final Consumer<Context<C>> action;
     private final Predicate<Context<C>> condition;
     private Function<Context<C>, Object> sendAction;
@@ -61,7 +61,7 @@ public class Transition <E, C>{
         this.communicationType = communicationType;
     }
 
-    public void setChannel(Channel<?> channel) {
+    public void setChannel(Channel<Object> channel) {
         this.channel = channel;
     }
 

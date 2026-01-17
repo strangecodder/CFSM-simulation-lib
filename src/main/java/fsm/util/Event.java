@@ -1,4 +1,4 @@
-package util;
+package fsm.util;
 
 public class Event<E> {
     private final E event;

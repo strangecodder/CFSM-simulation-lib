@@ -1,17 +1,17 @@
-package playback.realtime;
+package fsm.playback.realtime;
 
-import components.FiniteStateMachine;
-import components.State;
-import components.Transition;
-import exceptions.DeadlockException;
-import util.Context;
+import fsm.components.FiniteStateMachine;
+import fsm.components.State;
+import fsm.components.Transition;
+import fsm.exceptions.DeadlockException;
+import fsm.util.Context;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class FSMRunner<E,C> implements Runnable {
+public class FSMRunner<E,C> implements Runnable{
     private FiniteStateMachine<E,C> fsm;
     private volatile State<E,C> currentState;
     private long stepValue = 50;
