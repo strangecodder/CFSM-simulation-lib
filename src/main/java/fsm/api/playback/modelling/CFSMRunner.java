@@ -64,11 +64,12 @@ public class CFSMRunner<E,C> extends SimProcess {
     private boolean transitionAction(CommunicationTransition<E> transition){
         try {
             if (transition.getCommunicationType().equals(CommunicationType.RECEIVE)) {
-
                 if (transition.getChannel().getQueue().isEmpty()) {
                     return false;
-                } else if(transition.getChannel().getQueue().poll().equals(transition.getEvent())){
-                    return false;
+                } else {
+                    if (!transition.getChannel().poll().equals( transition.getEvent() ) ) {
+                        return false;
+                    }
                 }
                 context.recordSequence(transition.getEvent());
             } else if (transition.getCommunicationType().equals(CommunicationType.SEND)) {
@@ -89,14 +90,12 @@ public class CFSMRunner<E,C> extends SimProcess {
             }
             return true;
         }catch (Exception e){
-            e.printStackTrace();
-            throw new RuntimeException();
+            throw new RuntimeException(e);
         }
     }
 
     @Override
     public void lifeCycle() throws SuspendExecution {
         stepState();
-
     }
 }

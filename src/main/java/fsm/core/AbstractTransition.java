@@ -6,7 +6,7 @@ public abstract class AbstractTransition<E> implements Transition<E> {
     protected final String sourceStateName;
     protected final String destinationState;
     protected final E event;
-    private Delay delay;
+    private final Delay delay;
 
     public AbstractTransition(String sourceStateName, String destinationStateName, E event, Delay delay) {
         this.sourceStateName = sourceStateName;

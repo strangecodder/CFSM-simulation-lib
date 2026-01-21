@@ -1,8 +1,7 @@
 package fsm.core;
 
 public class Delay {
-    private long delay;
-    // todo: добавить единицы измерения
+    private final long delay;
 
     public Delay(long delay){
         if(delay < 0 ){

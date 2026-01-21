@@ -5,10 +5,6 @@ import fsm.core.Delay;
 
 public class TransitionBuilder<E, C,Root extends FiniteStateMachineBuilder<E,C>> extends AbstractTransitionBuilder<E,C,Root>  {
 
-    public TransitionBuilder(String sourceStateName,StateBuilder<E,C,Root,TransitionBuilder<E,C,Root>> parent,Root root) {
-        super(sourceStateName,parent,root);
-    }
-
     public TransitionBuilder(String sourceStateName,Root root) {
         super(sourceStateName,root);
     }
@@ -34,6 +30,7 @@ public class TransitionBuilder<E, C,Root extends FiniteStateMachineBuilder<E,C>>
         delay = null;
     }
 
+    @SuppressWarnings("unchecked")
     public StateBuilder<E,C,Root,TransitionBuilder<E,C,Root>> endConfigure(){
         TransitionImpl<E> transitionImpl = new TransitionImpl<>( sourceStateName, destinationStateName, event, delay );
 

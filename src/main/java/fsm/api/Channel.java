@@ -8,10 +8,6 @@ public interface Channel<P> {
 
     P poll();
 
-    void setName(String name);
-
-    String getName();
-
     BlockingQueue<P> getQueue();
 
 }

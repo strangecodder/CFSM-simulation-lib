@@ -13,12 +13,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FSMRunner<E,C> implements Runnable{
-    private FiniteStateMachineImpl<E,C> fsm;
+    private final FiniteStateMachineImpl<E,C> fsm;
     private volatile State<E,C> currentState;
     private long stepValue = 50;
-    private AtomicBoolean isRunning = new AtomicBoolean(false);
-    private Context<C,E> context;
-    private ExecutorService executor;
+    private final AtomicBoolean isRunning = new AtomicBoolean(false);
+    private final Context<C,E> context;
+    private final ExecutorService executor;
 
     public FSMRunner(FiniteStateMachineImpl<E,C> fsm, C context, Queue<E> tape) {
         this.fsm = fsm;
@@ -66,7 +66,7 @@ public class FSMRunner<E,C> implements Runnable{
 
         // todo: придумать тут исключение НКА
         if( availableTransitionImpls.size() > 1 ){
-
+            throw new RuntimeException();
         }
 
         Transition<E> transitionImpl = availableTransitionImpls.get(0);
@@ -95,7 +95,6 @@ public class FSMRunner<E,C> implements Runnable{
                 stepState();
                 Thread.sleep(stepValue);
             }catch (InterruptedException e){
-                e.printStackTrace();
                 Thread.currentThread().interrupt();
             }
         }

@@ -54,8 +54,9 @@ public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBu
         sendObject = null;
     }
 
+    @SuppressWarnings("unchecked")
     public StateBuilder<E,C,Root,CommunicationTransitionBuilder<E,C,Root>> endConfigure(){
-        CommunicationTransitionImpl<E> transition= new CommunicationTransitionImpl<E>( sourceStateName, destinationStateName, event, delay,communicationType, channelImpl,sendObject );
+        CommunicationTransitionImpl<E> transition= new CommunicationTransitionImpl<>( sourceStateName, destinationStateName, event, delay,communicationType, channelImpl,sendObject );
 
         root.addTransition(transition);
 

@@ -25,11 +25,11 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<E,C> {
 
     public StateBuilder<E,C,CommunicationFSMBuilder<E,C>,CommunicationTransitionBuilder<E,C,CommunicationFSMBuilder<E,C>>> initialState(String name){
         initialStateName = name;
-        return new StateBuilder<>(name, this,new CommunicationTransitionBuilder<E,C,CommunicationFSMBuilder<E,C>>(name,this));
+        return new StateBuilder<>(name, this,new CommunicationTransitionBuilder<>(name,this));
     }
 
     public StateBuilder<E,C,CommunicationFSMBuilder<E,C>,CommunicationTransitionBuilder<E,C,CommunicationFSMBuilder<E,C>>> state(String name){
-        return new StateBuilder<>(name, this,new CommunicationTransitionBuilder<E,C,CommunicationFSMBuilder<E,C>>(name,this));
+        return new StateBuilder<>(name, this,new CommunicationTransitionBuilder<>(name,this));
     }
 
     public CommunicationFiniteStateMachineImpl<E,C> build(){
@@ -38,11 +38,10 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<E,C> {
             throw new InitialStateException("Initial state name is null");
         }
 
-        return new CommunicationFiniteStateMachineImpl<E,C>( stateMap.get(initialStateName), stateMap, transitions,context,channelMap );
+        return new CommunicationFiniteStateMachineImpl<>( stateMap.get(initialStateName), stateMap, transitions,context,channelMap );
     }
 
-    public void addTransition(CommunicationTransition transition){
+    public void addTransition(CommunicationTransition<E> transition){
         transitions.add(transition);
     }
-
 }

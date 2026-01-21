@@ -11,7 +11,7 @@ public class Context <C,E>{
     private E currentEvent;
     private Object payload;
 
-    private List<E> recordSequence = new ArrayList<>();
+    private final List<E> recordSequence = new ArrayList<>();
 
     public Context(C data) {
         this.data = data;
@@ -33,6 +33,14 @@ public class Context <C,E>{
 
     public void recordSequence(E event) {
         recordSequence.add(event);
+    }
+
+    public List<E> getRecordSequence() {
+        return recordSequence;
+    }
+
+    public String getStringRecordSequence() {
+        return recordSequence.toString();
     }
 
     public E getCurrentEvent() {

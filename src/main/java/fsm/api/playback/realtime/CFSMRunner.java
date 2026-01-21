@@ -3,8 +3,6 @@ package fsm.api.playback.realtime;
 import fsm.api.CommunicationTransition;
 import fsm.api.State;
 import fsm.core.CommunicationFiniteStateMachineImpl;
-import fsm.core.StateImpl;
-import fsm.core.TransitionImpl;
 import fsm.exceptions.DeadlockException;
 import fsm.core.CommunicationType;
 import fsm.core.Context;
@@ -19,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class CFSMRunner<E,C> implements Runnable {
     private final CommunicationFiniteStateMachineImpl<E,C> cfsm;
     private volatile State<E,C> currentState;
-    private AtomicBoolean isRunning = new AtomicBoolean(false);
+    private final AtomicBoolean isRunning = new AtomicBoolean(false);
     private final Context<C,E> context;
     private final ExecutorService executor;
 
@@ -130,12 +128,11 @@ public class CFSMRunner<E,C> implements Runnable {
                     }
 
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
                     Thread.currentThread().interrupt();
                 }
             }
         }catch (Exception e){
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }finally {
             stop();
         }

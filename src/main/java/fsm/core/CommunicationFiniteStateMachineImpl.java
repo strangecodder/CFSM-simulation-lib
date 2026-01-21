@@ -8,10 +8,9 @@ import java.util.List;
 import java.util.Map;
 
 public class CommunicationFiniteStateMachineImpl<E, C> extends AbstractFSM<E,C> implements CommunicationFiniteStateMachine<E,C> {
-    private String name;
-    private Map<CommunicationTransition<E>, ChannelImpl<Object>> channels;
-    private CommunicationType communicationPriority = CommunicationType.RECEIVE;
-    private List<CommunicationTransition<E>> transitions;
+    private final Map<CommunicationTransition<E>, ChannelImpl<Object>> channels;
+    private final CommunicationType communicationPriority = CommunicationType.RECEIVE;
+    private final List<CommunicationTransition<E>> transitions;
 
     public CommunicationFiniteStateMachineImpl(State<E, C> initialStateImpl,
                                                Map<String, State<E, C>> stateMap,

@@ -26,16 +26,6 @@ public class ChannelImpl<P> implements Channel<P> {
     }
 
     @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
     public BlockingQueue<P> getQueue() {
         return queue;
     }

@@ -10,7 +10,7 @@ import java.util.List;
 
 public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C>  {
 
-    private List<Transition<E>> transitions =  new ArrayList<>();
+    private final List<Transition<E>> transitions =  new ArrayList<>();
 
     public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
         return new FiniteStateMachineBuilder<>();
@@ -18,11 +18,11 @@ public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C>  {
 
     public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>,TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>> initialState(String name){
         initialStateName = name;
-        return new StateBuilder<>(name, this,new TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>(name,this));
+        return new StateBuilder<>(name, this,new TransitionBuilder<>(name,this));
     }
 
     public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>,TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>> state(String name){
-        return new StateBuilder<>(name, this,new TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>(name,this));
+        return new StateBuilder<>(name, this,new TransitionBuilder<>(name,this));
     }
 
     public FiniteStateMachineImpl<E,C> build(){

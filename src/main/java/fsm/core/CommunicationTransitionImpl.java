@@ -6,7 +6,7 @@ import fsm.api.CommunicationTransition;
 public class CommunicationTransitionImpl<E> extends AbstractTransition<E> implements CommunicationTransition<E> {
     private CommunicationType communicationType;
     private Channel<?> channel;
-    private Object sendValue;
+    private final Object sendValue;
 
     public CommunicationTransitionImpl(String sourceStateName,
                                        String destinationStateName,
