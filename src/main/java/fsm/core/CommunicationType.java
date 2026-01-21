@@ -1,4 +1,4 @@
-package fsm.util;
+package fsm.core;
 
 public enum CommunicationType {
     RECEIVE,
