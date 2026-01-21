@@ -1,53 +1,45 @@
 package fsm.builder;
 
-import fsm.components.FiniteStateMachine;
-import fsm.components.State;
-import fsm.components.Transition;
+import fsm.api.Transition;
+import fsm.core.FiniteStateMachineImpl;
+import fsm.core.StateImpl;
 import fsm.exceptions.InitialStateException;
-import fsm.util.Context;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<FiniteStateMachineBuilder<E,C>,E, C> {
+public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C>  {
+
+    private List<Transition<E>> transitions =  new ArrayList<>();
 
     public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
         return new FiniteStateMachineBuilder<>();
     }
 
-    public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>> initialState(String stateName){
-        initialStateName = stateName;
-        return new StateBuilder<>(stateName, this);
+    public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>,TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>> initialState(String name){
+        initialStateName = name;
+        return new StateBuilder<>(name, this,new TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>(name,this));
     }
 
-    public FiniteStateMachineBuilder<E, C> initialContext(C context){
-        this.context = new Context<>(context);
-        return this;
+    public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>,TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>> state(String name){
+        return new StateBuilder<>(name, this,new TransitionBuilder<E,C,FiniteStateMachineBuilder<E,C>>(name,this));
     }
 
-    public StateBuilder<E,C,FiniteStateMachineBuilder<E,C>> state(String name){
-        return new StateBuilder<>(name, this);
-    }
-
-    public FiniteStateMachine<E,C> build(){
+    public FiniteStateMachineImpl<E,C> build(){
 
         if(!stateMap.containsKey(initialStateName)){
             throw new InitialStateException("Initial state name is null");
         }
 
-        return new FiniteStateMachine<>( stateMap.get(initialStateName), stateMap, transitions, context );
+        return new FiniteStateMachineImpl<>( stateMap.get(initialStateName), stateMap, transitions, context );
     }
 
     @Override
-    public void addState(String stateName, State<E,C> state){
-        stateMap.put(stateName, state);
+    public void addState(String stateName, StateImpl<E,C> stateImpl){
+        stateMap.put(stateName, stateImpl);
     }
 
-    @Override
-    public void addTransitions(List<Transition<E, C>> transitions){
-        if(transitions.stream().anyMatch(this.transitions::contains)){
-            throw new IllegalArgumentException("Transitions already exist");
-        }
-
-        this.transitions.addAll(transitions);
+    public void addTransition(Transition<E> transition){
+        transitions.add(transition);
     }
 }
