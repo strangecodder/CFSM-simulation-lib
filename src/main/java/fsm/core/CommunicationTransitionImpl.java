@@ -22,16 +22,6 @@ public class CommunicationTransitionImpl<E> extends AbstractTransition<E> implem
     }
 
     @Override
-    public void setCommunicationType(CommunicationType communicationType) {
-        this.communicationType = communicationType;
-    }
-
-    @Override
-    public void setChannel(Channel<Object> channel) {
-        this.channel = channel;
-    }
-
-    @Override
     public CommunicationType getCommunicationType() {
         return communicationType;
     }
