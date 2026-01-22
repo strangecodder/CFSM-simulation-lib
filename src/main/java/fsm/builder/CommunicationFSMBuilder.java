@@ -6,14 +6,12 @@ import fsm.core.CommunicationFiniteStateMachineImpl;
 import fsm.exceptions.InitialStateException;
 import fsm.core.Context;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<E,C> {
+public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<E,C,CommunicationTransition<E>> {
     private final Map<CommunicationTransition<E>, ChannelImpl<Object>> channelMap = new ConcurrentHashMap<>();
-    private final List<CommunicationTransition<E>> transitions = new ArrayList<>();
+
     public static <E, C> CommunicationFSMBuilder<E, C> builder(){
         return new CommunicationFSMBuilder<>();
     }
@@ -41,6 +39,11 @@ public class CommunicationFSMBuilder<E,C> extends AbstractFSMBuilder<E,C> {
         return new CommunicationFiniteStateMachineImpl<>( stateMap.get(initialStateName), stateMap, transitions,context,channelMap );
     }
 
+    protected void validate(){
+
+    }
+
+    @Override
     public void addTransition(CommunicationTransition<E> transition){
         transitions.add(transition);
     }
