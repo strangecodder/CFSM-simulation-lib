@@ -1,11 +1,12 @@
 package fsm.builder;
 
+import fsm.api.Transition;
 import fsm.core.Context;
 
 import java.util.function.Consumer;
 
 public abstract class AbstractStateBuilder<E, C,
-        Parent extends AbstractFSMBuilder<E,C>,
+        Parent extends AbstractFSMBuilder<E,C,? extends Transition<E>>,
         Child extends AbstractTransitionBuilder<E,C,Parent>> {
 
     protected final String stateName;

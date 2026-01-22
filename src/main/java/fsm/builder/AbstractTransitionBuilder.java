@@ -1,8 +1,9 @@
 package fsm.builder;
 
+import fsm.api.Transition;
 import fsm.core.Delay;
 
-public abstract class AbstractTransitionBuilder<E,C,Root extends AbstractFSMBuilder<E,C>> {
+public abstract class AbstractTransitionBuilder<E,C,Root extends AbstractFSMBuilder<E,C,? extends Transition<E>>> {
     protected String sourceStateName;
     protected String destinationStateName;
     protected E event;
