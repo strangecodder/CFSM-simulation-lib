@@ -5,12 +5,7 @@ import fsm.core.FiniteStateMachineImpl;
 import fsm.core.StateImpl;
 import fsm.exceptions.InitialStateException;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C>  {
-
-    private final List<Transition<E>> transitions =  new ArrayList<>();
+public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C,Transition<E>>  {
 
     public static <E, C> FiniteStateMachineBuilder<E, C> builder(){
         return new FiniteStateMachineBuilder<>();
@@ -39,6 +34,12 @@ public class FiniteStateMachineBuilder <E, C> extends AbstractFSMBuilder<E,C>  {
         stateMap.put(stateName, stateImpl);
     }
 
+    @Override
+    protected void validate() {
+
+    }
+
+    @Override
     public void addTransition(Transition<E> transition){
         transitions.add(transition);
     }
