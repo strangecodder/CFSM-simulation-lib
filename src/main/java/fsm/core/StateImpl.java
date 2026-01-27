@@ -15,19 +15,18 @@ public class StateImpl<E, C> implements State<E,C> {
         this.endState = endState;
     }
 
+    @Override
     public String getStateName() {
         return stateName;
     }
 
+    @Override
     public Consumer<Context<C,E>> getEntryAction() {
         return entryAction;
     }
 
+    @Override
     public boolean isEndState() {
         return endState;
-    }
-
-    public String toString(){
-        return stateName;
     }
 }
