@@ -13,6 +13,7 @@ public abstract class AbstractStateBuilder<E, C,
     protected Consumer<Context<C,E>> entryAction;
     protected Parent parent;
     protected Child child;
+    protected boolean endState = false;
 
     public AbstractStateBuilder(String stateName,Parent parent,Child child) {
         this.stateName = stateName;
