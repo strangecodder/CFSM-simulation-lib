@@ -2,29 +2,26 @@ package fsm.api.playback.realtime;
 
 import fsm.api.State;
 import fsm.api.Transition;
+import fsm.api.machines.FiniteStateMachine;
+import fsm.core.AbstractRunner;
 import fsm.core.FiniteStateMachineImpl;
 import fsm.exceptions.DeadlockException;
 import fsm.core.Context;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class FSMRunner<E,C> implements Runnable{
-    private final FiniteStateMachineImpl<E,C> fsm;
+public class FSMRunner<E,C> extends AbstractRunner<E,C> {
+    private final FiniteStateMachine<E,C> fsm;
     private volatile State<E,C> currentState;
-    private long stepValue = 50;
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
-    private final Context<C,E> context;
-    private final ExecutorService executor;
 
     public FSMRunner(FiniteStateMachineImpl<E,C> fsm, C context, Queue<E> tape) {
+        super(fsm.getInitialState(),new Context<>(context,tape),Executors.newSingleThreadExecutor());
         this.fsm = fsm;
-        this.context = new Context<>(context, tape);
-        currentState = fsm.getInitialState();
-        executor = Executors.newSingleThreadExecutor();
     }
 
     public void setStepValue(long stepValue) {
@@ -43,14 +40,13 @@ public class FSMRunner<E,C> implements Runnable{
         }
     }
 
-    private void stepState(){
-
+    protected void stepState(){
         if( currentState.isEndState() ){
             stop();
             return;
         }
 
-        List<Transition<E>> transitionImpls = fsm.getTransitions(currentState.getStateName());
+        List<Transition<E>> transitionImpls = new ArrayList<>( fsm.getTransitions(currentState.getStateName()) );
 
         if( transitionImpls.isEmpty() ){
             throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
@@ -80,7 +76,8 @@ public class FSMRunner<E,C> implements Runnable{
         }
 
         context.stepSequency();
-        currentState = fsm.getStateMap().get( transitionImpl.getDestinationState() );
+
+        currentState = fsm.getStateByName(transitionImpl.getDestinationState());
 
         if( currentState.getEntryAction() != null ){
             currentState.getEntryAction().accept(context);
