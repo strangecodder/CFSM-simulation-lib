@@ -17,7 +17,7 @@ public class FiniteStateMachineImpl<E, C> extends AbstractFSM<E, C>{
         this.transitions = transitions;
     }
 
-
+    @Override
     public List<Transition<E>> getTransitions(String stateName) {
         return transitions.stream().filter(tr->tr.getSourceStateName().equals(stateName)).toList();
     }
