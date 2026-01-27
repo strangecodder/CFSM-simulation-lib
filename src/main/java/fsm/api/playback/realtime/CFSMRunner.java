@@ -1,7 +1,8 @@
 package fsm.api.playback.realtime;
 
 import fsm.api.CommunicationTransition;
-import fsm.api.State;
+import fsm.api.machines.CommunicationFiniteStateMachine;
+import fsm.core.AbstractRunner;
 import fsm.core.CommunicationFiniteStateMachineImpl;
 import fsm.exceptions.DeadlockException;
 import fsm.core.CommunicationType;
@@ -10,34 +11,25 @@ import fsm.core.Context;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
-public class CFSMRunner<E,C> implements Runnable {
-    private final CommunicationFiniteStateMachineImpl<E,C> cfsm;
-    private volatile State<E,C> currentState;
-    private final AtomicBoolean isRunning = new AtomicBoolean(false);
-    private final Context<C,E> context;
-    private final ExecutorService executor;
+public class CFSMRunner<E,C> extends AbstractRunner<E,C> {
+    private final CommunicationFiniteStateMachine<E,C> cfsm;
 
     private CyclicBarrier barrier;
 
     public CFSMRunner(CommunicationFiniteStateMachineImpl<E,C> cfsm, C context) {
+        super(cfsm.getInitialState(),new Context<>(context),Executors.newSingleThreadExecutor());
         this.cfsm = cfsm;
-        this.context = new Context<>(context);
-        currentState = cfsm.getInitialState();
-        executor = Executors.newSingleThreadExecutor();
+
     }
 
     // конструктор для синхронизации тиков
     public CFSMRunner(CommunicationFiniteStateMachineImpl<E,C> cfsm,
                       C context,
                       CyclicBarrier barrier) {
+        super(cfsm.getInitialState(),new Context<>(context),Executors.newSingleThreadExecutor());
         this.cfsm = cfsm;
-        this.context = new Context<>(context);
-        currentState = cfsm.getInitialState();
-        executor = Executors.newSingleThreadExecutor();
         this.barrier = barrier;
     }
 
@@ -53,7 +45,7 @@ public class CFSMRunner<E,C> implements Runnable {
         }
     }
 
-    private void stepState() {
+    protected void stepState() {
         if (currentState.isEndState()) {
             stop();
             return;
@@ -86,7 +78,6 @@ public class CFSMRunner<E,C> implements Runnable {
     private boolean transitionAction(CommunicationTransition<E> transitionImpl){
         try {
             if (transitionImpl.getCommunicationType().equals(CommunicationType.RECEIVE)) {
-
                 if (transitionImpl.getChannel().getQueue().isEmpty()) {
                     return false;
                 } else {
@@ -105,7 +96,7 @@ public class CFSMRunner<E,C> implements Runnable {
                 Thread.sleep(transitionImpl.getDelay().getDelayValue());
             }
 
-            currentState = cfsm.getStateMap().get(transitionImpl.getDestinationState());
+            currentState = cfsm.getStateByName(transitionImpl.getDestinationState());
 
             if (currentState.getEntryAction() != null) {
                 currentState.getEntryAction().accept(context);
@@ -127,6 +118,7 @@ public class CFSMRunner<E,C> implements Runnable {
                         barrier.await();
                     }
 
+                    Thread.sleep(2000);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }

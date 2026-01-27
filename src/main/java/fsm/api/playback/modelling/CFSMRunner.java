@@ -83,7 +83,7 @@ public class CFSMRunner<E,C> extends SimProcess {
                 hold( new TimeInstant( transition.getDelay().getDelayValue() ) );
             }
 
-            currentState = cfsm.getStateMap().get(transition.getDestinationState());
+            currentState = cfsm.getStateByName(transition.getDestinationState());
 
             if (currentState.getEntryAction() != null) {
                 currentState.getEntryAction().accept(context);
