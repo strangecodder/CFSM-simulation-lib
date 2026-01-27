@@ -22,6 +22,7 @@ public class CommunicationFiniteStateMachineImpl<E, C> extends AbstractFSM<E,C> 
         this.transitions = transitions;
     }
 
+    @Override
     public List<CommunicationTransition<E>> getTransitions(String stateName) {
         return transitions;
     }
@@ -30,6 +31,4 @@ public class CommunicationFiniteStateMachineImpl<E, C> extends AbstractFSM<E,C> 
     public CommunicationType getCommunicationPriority() {
         return communicationPriority;
     }
-
-
 }
