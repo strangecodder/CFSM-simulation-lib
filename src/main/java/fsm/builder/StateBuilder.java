@@ -7,7 +7,6 @@ import fsm.core.Context;
 import java.util.function.Consumer;
 
 public class StateBuilder <E, C,Parent extends AbstractFSMBuilder<E,C,? extends Transition<E>>,Child extends AbstractTransitionBuilder<E,C,Parent>> extends AbstractStateBuilder<E,C,Parent,Child>{
-    private boolean endState = false;
 
     public StateBuilder(String stateName, Parent parentBuilder,Child childBuilder) {
         super(stateName,parentBuilder,childBuilder);
