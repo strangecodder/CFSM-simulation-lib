@@ -5,6 +5,8 @@ import fsm.core.CommunicationTransitionImpl;
 import fsm.core.CommunicationType;
 import fsm.core.Delay;
 
+import java.util.concurrent.TimeUnit;
+
 public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBuilder<E,C>> extends AbstractTransitionBuilder<E,C,Root> {
     private Channel<?> channelImpl;
     private CommunicationType communicationType;
@@ -21,6 +23,11 @@ public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBu
 
     public CommunicationTransitionBuilder<E,C,Root> withDelay(long delay){
         this.delay = new Delay(delay);
+        return this;
+    }
+
+    public CommunicationTransitionBuilder<E,C,Root> withDelay(long delay, TimeUnit timeUnit){
+        this.delay = new Delay(delay,timeUnit);
         return this;
     }
 
