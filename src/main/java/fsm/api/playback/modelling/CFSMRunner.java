@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public class CFSMRunner<E,C> extends SimProcess {
+    private String processName;
     private final CommunicationFiniteStateMachineImpl<E,C> cfsm;
     private volatile State<E,C> currentState;
     private final Context<C,E> context;
@@ -24,11 +25,13 @@ public class CFSMRunner<E,C> extends SimProcess {
                       String name,
                       boolean showInTrace,
                       CommunicationFiniteStateMachineImpl<E,C> cfsm,
-                      C context) {
+                      C context,String processName) {
         super(owner, name, showInTrace);
         this.cfsm = cfsm;
         this.context = new Context<>(context);
         currentState = cfsm.getInitialState();
+        barrier = new ModellingBarrier();
+        this.processName = processName;
     }
 
     public CFSMRunner(Model owner,
@@ -46,7 +49,7 @@ public class CFSMRunner<E,C> extends SimProcess {
 
     private void stepState() throws SuspendExecution {
         if (currentState.isEndState()) {
-            this.passivate();
+            cancel();
             return;
         }
 
@@ -97,6 +100,7 @@ public class CFSMRunner<E,C> extends SimProcess {
             }
 
             currentState = cfsm.getStateByName(transition.getDestinationState());
+            sendTraceNote(getName()+": in state " + currentState.getStateName() );
 
             if (currentState.getEntryAction() != null) {
                 currentState.getEntryAction().accept(context);
@@ -107,11 +111,17 @@ public class CFSMRunner<E,C> extends SimProcess {
         }
     }
 
+    public void addBarrier(ModellingBarrier barrier) {
+        this.barrier = barrier;
+    }
+
     @Override
     public void lifeCycle() throws SuspendExecution {
         while (this._isRunning) {
             stepState();
-            barrier.await(this);
+            if( barrier!=null) {
+                barrier.await(this);
+            }
         }
     }
 }
