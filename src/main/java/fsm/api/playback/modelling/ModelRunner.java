@@ -39,7 +39,7 @@ public class ModelRunner extends Model {
     }
 
     public void  scheduleProcess(CommunicationFiniteStateMachineImpl<?,?> cfsm, Object context, String name, TimeSpan timeSpan) {
-        CFSMRunner<?,?> runner = new CFSMRunner(this,name,true,cfsm,context);
+        CFSMRunner<?,?> runner = new CFSMRunner(this,name,true,cfsm,context,name);
         runners.add(runner);
         runner.activate(timeSpan);
         barrier.incrementProcessNumber();
