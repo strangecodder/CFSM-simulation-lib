@@ -4,6 +4,7 @@ import co.paralleluniverse.fibers.SuspendExecution;
 import desmoj.core.simulator.Model;
 import desmoj.core.simulator.SimProcess;
 import desmoj.core.simulator.TimeInstant;
+import desmoj.core.simulator.TimeSpan;
 import fsm.api.CommunicationTransition;
 import fsm.api.State;
 import fsm.core.CommunicationFiniteStateMachineImpl;
@@ -18,6 +19,7 @@ public class CFSMRunner<E,C> extends SimProcess {
     private final CommunicationFiniteStateMachineImpl<E,C> cfsm;
     private volatile State<E,C> currentState;
     private final Context<C,E> context;
+    private ModellingBarrier barrier;
 
     public CFSMRunner(Model owner,
                       String name,
@@ -30,10 +32,22 @@ public class CFSMRunner<E,C> extends SimProcess {
         currentState = cfsm.getInitialState();
     }
 
-    private void stepState() {
+    public CFSMRunner(Model owner,
+                      String name,
+                      boolean showInTrace,
+                      CommunicationFiniteStateMachineImpl<E,C> cfsm,
+                      C context,
+                      ModellingBarrier barrier) {
+        super(owner, name, showInTrace);
+        this.cfsm = cfsm;
+        this.context = new Context<>(context);
+        currentState = cfsm.getInitialState();
+        this.barrier = barrier;
+    }
+
+    private void stepState() throws SuspendExecution {
         if (currentState.isEndState()) {
-            // todo: добавить остановку пероцесса
-            //stop();
+            this.passivate();
             return;
         }
 
@@ -80,7 +94,7 @@ public class CFSMRunner<E,C> extends SimProcess {
 
             if (transition.getDelay() != null) {
                 // todo: подумать над try catch
-                hold( new TimeInstant( transition.getDelay().getDelayValue() ) );
+                hold( new TimeSpan( transition.getDelay().getDelayValue(),transition.getDelay().getTimeUnit() ) );
             }
 
             currentState = cfsm.getStateByName(transition.getDestinationState());
@@ -96,6 +110,9 @@ public class CFSMRunner<E,C> extends SimProcess {
 
     @Override
     public void lifeCycle() throws SuspendExecution {
-        stepState();
+        while (true) {
+            stepState();
+            barrier.await(this);
+        }
     }
 }
