@@ -47,7 +47,7 @@ public class CFSMRunner<E,C> extends SimProcess {
         this.barrier = barrier;
     }
 
-    private void stepState() throws SuspendExecution {
+    private void stepState() {
         // todo: инкрементация в барьере
         if (currentState.isEndState()) {
             cancel();
