@@ -44,6 +44,7 @@ Channel<Events12> channel1 = new ChannelImpl<>("channel1");
 Channel<Events21> channel2 = new ChannelImpl<>("channel1");
 ~~~~
 ### 3. Создание моделей
+### 3.1 Обход автомата через Threads
 Далее создайте модели автоматов.
 Они создаются декларативно через класс CommunicationFSMBuilder
 
@@ -136,4 +137,31 @@ Thread.sleep(10000);
 
 fsmRunner1.stop();
 fsmRunner2.stop();
+~~~~
+
+### 3.2 Создание имитационной модели 
+Для создания имитационной модели нужно использовать классы директории api/playback/modelling. Для начала нужно создать модели автоматов (можно использовать модели из п.3.1)
+Далее нужно создать модель для прогона автоматов и привязать его к эксперементу.
+~~~~
+ModelRunner modelRunner = new ModelRunner("Model runner name",true,false);
+
+Experiment experiment = new Experiment("Experiment of test model");
+
+modelRunner.connectToExperiment(experiment);
+~~~~
+Далее нужно запланировать запуск моделей относительного модельного времени
+~~~~
+modelRunner.scheduleProcess(cfsm1,new Context1(),"Process 1",new TimeSpan(1,TimeUnit.MILLISECONDS));
+modelRunner.scheduleProcess(cfsm2,new Context2(),"Process 2",new TimeSpan(4,TimeUnit.MILLISECONDS));
+~~~~
+Затем идёт настройка и запуск эксперемента
+~~~~
+experiment.stop(new TimeInstant(85, TimeUnit.MINUTES)); // выставляем время завершения эксперемента
+experiment.traceOn(new TimeInstant(0)); // начало трассировки
+experiment.setShowProgressBar(false); // не показывать програсс бар
+experiment.setSilent(true);
+
+experiment.start(); // начать эксперемента
+
+experiment.finish(); // завершить эксперемент
 ~~~~
