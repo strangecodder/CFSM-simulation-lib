@@ -9,8 +9,8 @@ import java.util.List;
 
 public class ModelRunner extends Model {
     private String description;
-    private List<CFSMRunner<?,?>> runners;
-    private ModellingBarrier barrier;
+    private final List<CFSMRunner<?,?>> runners;
+    private final ModellingBarrier barrier;
 
     public ModelRunner(String modelName, boolean traceFlag, boolean debugFlag) {
         super(null, modelName, traceFlag, debugFlag);
@@ -38,8 +38,9 @@ public class ModelRunner extends Model {
 
     }
 
+    @SuppressWarnings("unchecked")
     public void  scheduleProcess(CommunicationFiniteStateMachineImpl<?,?> cfsm, Object context, String name, TimeSpan timeSpan) {
-        CFSMRunner<?,?> runner = new CFSMRunner(this,name,true,cfsm,context,name);
+        CFSMRunner<?,?> runner = new CFSMRunner(this,name,true,cfsm,context, name);
         runners.add(runner);
         runner.activate(timeSpan);
         barrier.incrementProcessNumber();
