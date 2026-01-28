@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ModellingBarrier{
-    private int processNumber;
-    private List<SimProcess> processes;
+    private final int processNumber;
+    private final List<SimProcess> processes;
 
     public ModellingBarrier(int processNumber) {
         this.processNumber = processNumber;

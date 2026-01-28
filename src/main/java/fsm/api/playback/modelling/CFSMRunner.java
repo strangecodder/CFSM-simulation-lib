@@ -3,7 +3,6 @@ package fsm.api.playback.modelling;
 import co.paralleluniverse.fibers.SuspendExecution;
 import desmoj.core.simulator.Model;
 import desmoj.core.simulator.SimProcess;
-import desmoj.core.simulator.TimeInstant;
 import desmoj.core.simulator.TimeSpan;
 import fsm.api.CommunicationTransition;
 import fsm.api.State;
@@ -110,7 +109,7 @@ public class CFSMRunner<E,C> extends SimProcess {
 
     @Override
     public void lifeCycle() throws SuspendExecution {
-        while (true) {
+        while (this._isRunning) {
             stepState();
             barrier.await(this);
         }
