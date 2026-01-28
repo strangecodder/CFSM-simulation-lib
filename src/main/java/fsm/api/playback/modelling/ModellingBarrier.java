@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ModellingBarrier{
-    private volatile AtomicInteger processNumber;
+    private final AtomicInteger processNumber;
     private final List<SimProcess> processes;
 
     public ModellingBarrier(int processNumber) {
