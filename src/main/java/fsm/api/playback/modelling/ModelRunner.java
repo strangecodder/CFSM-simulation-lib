@@ -20,15 +20,20 @@ public class ModelRunner extends Model {
     private final ModellingBarrier barrier;
 
     public XFactory factory;
-    public final XLog log;
+    public XLog log;
+
+    private boolean traceFlag;
 
     public ModelRunner(String modelName, boolean traceFlag, boolean debugFlag) {
-        super(null, modelName, traceFlag, debugFlag);
+        super(null, modelName, false, debugFlag);
         barrier = new ModellingBarrier();
         runners = new ArrayList<>();
         factory = XFactoryRegistry.instance().currentDefault();
-        log = factory.createLog();
-        log.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", modelName));
+        this.traceFlag = traceFlag;
+        if( traceFlag ) {
+            log = factory.createLog();
+            log.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", modelName));
+        }
     }
 
     @Override
@@ -61,10 +66,16 @@ public class ModelRunner extends Model {
 
     @SuppressWarnings("unchecked")
     public void  scheduleProcess(CommunicationFiniteStateMachineImpl<?,?> cfsm, Object context, String name, TimeSpan timeSpan) {
-        XTrace trace = factory.createTrace();
-        log.add(trace);
-        trace.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", name));
-        CFSMRunner<?,?> runner = new CFSMRunner(this,name,true,cfsm,context, name,trace);
+        CFSMRunner<?,?> runner;
+        if( traceFlag ){
+            XTrace trace = factory.createTrace();
+            log.add(trace);
+            trace.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", name));
+            runner = new CFSMRunner(this,name,true,cfsm,context, name,trace);
+        }else {
+            runner = new CFSMRunner(this,name,true,cfsm,context, name);
+        }
+
         runners.add(runner);
         runner.activate(timeSpan);
         // todo: исправить инкремент именно во время активации

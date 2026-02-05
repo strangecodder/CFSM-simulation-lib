@@ -25,6 +25,7 @@ public class CFSMRunner<E,C> extends SimProcess {
 
     private ModelRunner modelRunner;
     private XTrace trace;
+    private boolean traceFlag = false;
 
     public CFSMRunner(ModelRunner owner,
                       String name,
@@ -39,7 +40,21 @@ public class CFSMRunner<E,C> extends SimProcess {
         barrier = new ModellingBarrier();
         this.processName = processName;
         this.trace = trace;
+        this.traceFlag = true;
+    }
 
+    public CFSMRunner(ModelRunner owner,
+                      String name,
+                      boolean showInTrace,
+                      CommunicationFiniteStateMachineImpl<E,C> cfsm,
+                      C context,String processName) {
+        super(owner, name, showInTrace);
+        modelRunner = owner;
+        this.cfsm = cfsm;
+        this.context = new Context<>(context);
+        currentState = cfsm.getInitialState();
+        barrier = new ModellingBarrier();
+        this.processName = processName;
     }
 
     public CFSMRunner(ModelRunner owner,
@@ -47,14 +62,13 @@ public class CFSMRunner<E,C> extends SimProcess {
                       boolean showInTrace,
                       CommunicationFiniteStateMachineImpl<E,C> cfsm,
                       C context,
-                      ModellingBarrier barrier,XTrace trace) {
+                      ModellingBarrier barrier) {
         super(owner, name, showInTrace);
         modelRunner = owner;
         this.cfsm = cfsm;
         this.context = new Context<>(context);
         currentState = cfsm.getInitialState();
         this.barrier = barrier;
-        this.trace = trace;
     }
 
     private void stepState() {
@@ -104,27 +118,25 @@ public class CFSMRunner<E,C> extends SimProcess {
                 transition.getChannel().send(payload);
             }
 
+            XEvent event;
+            if( traceFlag ){
+                event = modelRunner.factory.createEvent();
+                event.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", transition.getEvent().toString()));
+                event.getAttributes().put("concept:position", new XAttributeLiteralImpl("concept:position", currentState.getStateName()));
+                long startEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
 
-            XEvent event = modelRunner.factory.createEvent();
-            event.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", transition.getEvent().toString()));
-            event.getAttributes().put("concept:position", new XAttributeLiteralImpl("concept:position", currentState.getStateName()));
-
-            long startEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
-
-            event.getAttributes().put("timestamp:start", modelRunner.factory.createAttributeTimestamp("timestamp:end", startEvent, null));
-
-
+                event.getAttributes().put("timestamp:start", modelRunner.factory.createAttributeTimestamp("timestamp:end", startEvent, null));
+                if( transition.getDelay()!=null ){
+                    long endTime = modelRunner.getStartDateTime().getTime() + transition.getDelay().getDelayValue();
+                    event.getAttributes().put("timestamp:end", modelRunner.factory.createAttributeTimestamp("timestamp:end", endTime, null));
+                }
+                trace.add(event);
+            }
 
             if (transition.getDelay() != null) {
                 // todo: подумать над try catch
                 hold( new TimeSpan( transition.getDelay().getDelayValue(),transition.getDelay().getTimeUnit() ) );
             }
-
-            long endEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
-
-            event.getAttributes().put("timestamp:end", modelRunner.factory.createAttributeTimestamp("timestamp:end", endEvent, null));
-
-            trace.add(event);
 
             currentState = cfsm.getStateByName(transition.getDestinationState());
             sendTraceNote(getName()+": in state " + currentState.getStateName() );
