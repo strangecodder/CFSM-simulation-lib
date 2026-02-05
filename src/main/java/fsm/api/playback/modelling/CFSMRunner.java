@@ -1,7 +1,6 @@
 package fsm.api.playback.modelling;
 
 import co.paralleluniverse.fibers.SuspendExecution;
-import desmoj.core.simulator.Model;
 import desmoj.core.simulator.SimProcess;
 import desmoj.core.simulator.TimeSpan;
 import fsm.api.CommunicationTransition;
@@ -10,6 +9,9 @@ import fsm.core.CommunicationFiniteStateMachineImpl;
 import fsm.exceptions.DeadlockException;
 import fsm.core.CommunicationType;
 import fsm.core.Context;
+import org.deckfour.xes.model.XEvent;
+import org.deckfour.xes.model.XTrace;
+import org.deckfour.xes.model.impl.XAttributeLiteralImpl;
 
 import java.util.Comparator;
 import java.util.List;
@@ -21,30 +23,38 @@ public class CFSMRunner<E,C> extends SimProcess {
     private final Context<C,E> context;
     private ModellingBarrier barrier;
 
-    public CFSMRunner(Model owner,
+    private ModelRunner modelRunner;
+    private XTrace trace;
+
+    public CFSMRunner(ModelRunner owner,
                       String name,
                       boolean showInTrace,
                       CommunicationFiniteStateMachineImpl<E,C> cfsm,
-                      C context,String processName) {
+                      C context,String processName,XTrace trace) {
         super(owner, name, showInTrace);
+        modelRunner = owner;
         this.cfsm = cfsm;
         this.context = new Context<>(context);
         currentState = cfsm.getInitialState();
         barrier = new ModellingBarrier();
         this.processName = processName;
+        this.trace = trace;
+
     }
 
-    public CFSMRunner(Model owner,
+    public CFSMRunner(ModelRunner owner,
                       String name,
                       boolean showInTrace,
                       CommunicationFiniteStateMachineImpl<E,C> cfsm,
                       C context,
-                      ModellingBarrier barrier) {
+                      ModellingBarrier barrier,XTrace trace) {
         super(owner, name, showInTrace);
+        modelRunner = owner;
         this.cfsm = cfsm;
         this.context = new Context<>(context);
         currentState = cfsm.getInitialState();
         this.barrier = barrier;
+        this.trace = trace;
     }
 
     private void stepState() {
@@ -90,15 +100,31 @@ public class CFSMRunner<E,C> extends SimProcess {
                 }
                 context.recordSequence(transition.getEvent());
             } else if (transition.getCommunicationType().equals(CommunicationType.SEND)) {
-                //todo: отсылка
                 Object payload = transition.getSendValue();
                 transition.getChannel().send(payload);
             }
+
+
+            XEvent event = modelRunner.factory.createEvent();
+            event.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", transition.getEvent().toString()));
+            event.getAttributes().put("concept:position", new XAttributeLiteralImpl("concept:position", currentState.getStateName()));
+
+            long startEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
+
+            event.getAttributes().put("timestamp:start", modelRunner.factory.createAttributeTimestamp("timestamp:end", startEvent, null));
+
+
 
             if (transition.getDelay() != null) {
                 // todo: подумать над try catch
                 hold( new TimeSpan( transition.getDelay().getDelayValue(),transition.getDelay().getTimeUnit() ) );
             }
+
+            long endEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
+
+            event.getAttributes().put("timestamp:end", modelRunner.factory.createAttributeTimestamp("timestamp:end", endEvent, null));
+
+            trace.add(event);
 
             currentState = cfsm.getStateByName(transition.getDestinationState());
             sendTraceNote(getName()+": in state " + currentState.getStateName() );
