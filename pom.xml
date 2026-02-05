@@ -20,7 +20,35 @@
             <artifactId>desmoj</artifactId>
             <version>2.5.1</version>
         </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/javax.xml.bind/jaxb-api -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.xes</groupId>
+            <artifactId>openxes</artifactId>
+            <version>2.2.3</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.xes</groupId>
+            <artifactId>spex</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
+
+
 
     <build>
         <plugins>
