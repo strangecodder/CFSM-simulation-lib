@@ -165,3 +165,17 @@ experiment.start(); // начать эксперемента
 
 experiment.finish(); // завершить эксперемент
 ~~~~
+
+### 3.3 Логирование моделирования
+Для процесса логирования достаточно поставить флаг true при создании модели. Для выгрузки трассы после завершения эксперемента выполните
+следующую команду
+
+~~~~
+XesXmlSerializer serializer = new XesXmlSerializer();
+
+try (FileOutputStream fileOutputStream = new FileOutputStream("file.xes")) {
+    serializer.serialize(modelRunner.log, fileOutputStream);
+} catch (IOException e) {
+    throw new RuntimeException(e);
+}
+~~~~
