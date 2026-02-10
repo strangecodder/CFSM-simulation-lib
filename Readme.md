@@ -40,8 +40,8 @@ class Context2{}
 Создайте каналы для взаимодействия между автоматами.
 В качестве типа нужно указывать enum событий которые будут передаваться по каналу
 ~~~~
-Channel<Events12> channel1 = new ChannelImpl<>("channel1");
-Channel<Events21> channel2 = new ChannelImpl<>("channel1");
+Channel<Integer> channel1 = new ChannelImpl<>("channel1");
+Channel<Integer> channel2 = new ChannelImpl<>("channel1");
 ~~~~
 ### 3. Создание моделей
 ### 3.1 Обход автомата через Threads
@@ -51,67 +51,72 @@ Channel<Events21> channel2 = new ChannelImpl<>("channel1");
 Создание взаимодействующего конечного автомата cfsm1
 ~~~~
 CommunicationFiniteStateMachineImpl<Events21, Context1> cfsm1 = CommunicationFSMBuilder.<Events21, Context1>builder()
-    .initialState("Ready")
-        .entryAction(context -> System.out.println("[PROCESS 1] In state Ready"))
-        .addTransition()
-            .to("Wait")
-            .sendTo(channel1,Events12.REQ)
-        .endConfigure()
-        .addTransition()
-            .to("Register")
-            .listenOn(channel2)
-            .onEvent(Events21.DONE)
-        .endConfigure()
-    .buildState()
-    .state("Wait")
-        .entryAction(context -> System.out.println("[PROCESS 1] In state Wait"))
-        .addTransition()
-            .to("Ready")
-            .listenOn(channel2)
-            .onEvent(Events21.DONE)
-        .endConfigure()
-    .buildState()
-    .state("Register")
-        .entryAction(context -> System.out.println("[PROCESS 1] In state Register"))
-        .addTransition()
-            .to("Ready")
-            .sendTo(channel1,Events12.ACK)
-            .endConfigure()
-    .buildState()
-    .build();
+                .initialState("Ready")
+                    .addTransition()
+                        .to("Wait")
+                        .sendTo(channel1, 1)
+                        .onEvent(Events21.SEND_TO_FSM_1)
+                        .withDelay(5, TimeUnit.MINUTES)
+                    .endConfigure()
+                .addTransition()
+                        .to("Register")
+                        .listenOn(channel2,1)
+                        .withDelay(5, TimeUnit.MINUTES)
+                        .onEvent(Events21.DONE)
+                    .endConfigure()
+                .buildState()
+                .state("Wait")
+                    .addTransition()
+                        .to("Ready")
+                        .listenOn(channel2,1)
+                        .withDelay(5, TimeUnit.MINUTES)
+                        .onEvent(Events21.DONE)
+                    .endConfigure()
+                .buildState()
+                .state("Register")
+                    .addTransition()
+                        .to("Ready")
+                        .sendTo(channel1, 1)
+                        .onEvent(Events21.SEND_TO_FSM_1)
+                    .endConfigure()
+                .buildState()
+                .build();
 ~~~~
 Создание взаимодействующего конечного автомата cfsm2
 
 ~~~~
 CommunicationFiniteStateMachineImpl<Events12, Context2> cfsm2 = CommunicationFSMBuilder.<Events12, Context2>builder()
-    .initialState("Idle")
-        .entryAction(context -> System.out.println("[PROCESS 2] In state Idle"))
-        .addTransition()
-            .to("Service")
-            .listenOn(channel1)
-            .onEvent(Events12.REQ)
-        .endConfigure()
-    .buildState()
-    .state("Service")
-        .entryAction(context -> System.out.println("[PROCESS 2] In state Service"))
-        .addTransition()
-            .to("Idle")
-            .sendTo(channel2,Events21.DONE)
-        .endConfigure()
-        .addTransition()
-            .to("Fault")
-            .sendTo(channel2, Events21.ALARM)
-        .endConfigure()
-    .buildState()
-    .state("Fault")
-        .entryAction(context -> System.out.println("[PROCESS 2] In state Fault"))
-        .addTransition()
-            .to("Idle")
-            .listenOn(channel1)
-            .onEvent(Events12.ACK)
-            .endConfigure()
-    .buildState()
-    .build();
+                .initialState("Idle")
+                    .addTransition()
+                        .to("Service")
+                        .listenOn(channel1,1)
+                        .onEvent(Events12.REQ)
+                        .withDelay(5, TimeUnit.MINUTES)
+                    .endConfigure()
+                .buildState()
+                .state("Service")
+                    .addTransition()
+                        .to("Idle")
+                        .sendTo(channel2, 1)
+                        .onEvent(Events12.SEND_TO_FSM_2)
+                        .withDelay(5, TimeUnit.MINUTES)
+                    .endConfigure()
+                    .addTransition()
+                        .to("Fault")
+                        .sendTo(channel2, 1)
+                        .onEvent(Events12.SEND_TO_FSM_2)
+                        .withDelay(5, TimeUnit.MINUTES)
+                    .endConfigure()
+                .buildState()
+                .state("Fault")
+                    .addTransition()
+                        .to("Idle")
+                        .listenOn(channel1,1)
+                        .withDelay(5, TimeUnit.MINUTES)
+                        .onEvent(Events12.ACK)
+                    .endConfigure()
+                .buildState()
+            .build();
 ~~~~
 В качестве синхронизации по тикам при использовании моделирования через Threads (fsm.api.playback.realtime)
 предлагается использоват CyclicBarrier. Синхронизация не обязательна и предусмотрен вариант асинхронного взаимодействия
@@ -145,7 +150,7 @@ fsmRunner2.stop();
 ~~~~
 ModelRunner modelRunner = new ModelRunner("Model runner name",true,false);
 
-Experiment experiment = new Experiment("Experiment of test model");
+Experiment experiment = new Experiment("Experiment of test model",false); // флаг false отключает создание дефолтных отчётов моделирования
 
 modelRunner.connectToExperiment(experiment);
 ~~~~
@@ -171,11 +176,5 @@ experiment.finish(); // завершить эксперемент
 следующую команду
 
 ~~~~
-XesXmlSerializer serializer = new XesXmlSerializer();
-
-try (FileOutputStream fileOutputStream = new FileOutputStream("file.xes")) {
-    serializer.serialize(modelRunner.log, fileOutputStream);
-} catch (IOException e) {
-    throw new RuntimeException(e);
-}
+new XesLogger().createXesFile(modelRunner,"fileName.xes");
 ~~~~
