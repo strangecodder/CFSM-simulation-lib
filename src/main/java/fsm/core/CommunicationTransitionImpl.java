@@ -6,7 +6,7 @@ import fsm.api.CommunicationTransition;
 public class CommunicationTransitionImpl<E> extends AbstractTransition<E> implements CommunicationTransition<E> {
     private CommunicationType communicationType;
     private Channel<?> channel;
-    private final Object sendValue;
+    private final Object communicationValue;
 
     public CommunicationTransitionImpl(String sourceStateName,
                                        String destinationStateName,
@@ -14,11 +14,11 @@ public class CommunicationTransitionImpl<E> extends AbstractTransition<E> implem
                                        Delay delay,
                                        CommunicationType communicationType,
                                        Channel<?> channel,
-                                       Object sendValue) {
+                                       Object communicationValue) {
         super(sourceStateName, destinationStateName, event, delay);
         this.communicationType = communicationType;
         this.channel = channel;
-        this.sendValue = sendValue;
+        this.communicationValue = communicationValue;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class CommunicationTransitionImpl<E> extends AbstractTransition<E> implem
     }
 
     @Override
-    public Object getSendValue() {
-        return sendValue;
+    public Object getCommunicationValue() {
+        return communicationValue;
     }
 }
