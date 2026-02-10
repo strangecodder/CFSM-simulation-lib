@@ -22,6 +22,7 @@ public class CFSMRunner<E,C> extends SimProcess {
     private final Context<C,E> context;
     private ModellingBarrier barrier;
 
+    // todo: вместо ранера добавить сюда начальную дату процесса
     private ModelRunner modelRunner;
     private XesLogger xesLogger;
     private XTrace trace;
