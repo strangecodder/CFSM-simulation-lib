@@ -110,13 +110,13 @@ public class CFSMRunner<E,C> extends SimProcess {
                 if (transition.getChannel().getQueue().isEmpty()) {
                     return false;
                 } else {
-                    if (!transition.getChannel().poll().equals( transition.getEvent() ) ) {
+                    if (!transition.getChannel().poll().equals( transition.getCommunicationValue() ) ) {
                         return false;
                     }
                 }
-                context.recordSequence(transition.getEvent());
+
             } else if (transition.getCommunicationType().equals(CommunicationType.SEND)) {
-                Object payload = transition.getSendValue();
+                Object payload = transition.getCommunicationValue();
                 transition.getChannel().send(payload);
             }
 

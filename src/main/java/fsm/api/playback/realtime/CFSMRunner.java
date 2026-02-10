@@ -88,7 +88,7 @@ public class CFSMRunner<E,C> extends AbstractRunner<E,C> {
 
                 context.recordSequence(transitionImpl.getEvent());
             } else if (transitionImpl.getCommunicationType().equals(CommunicationType.SEND)) {
-                Object payload = transitionImpl.getSendValue();
+                Object payload = transitionImpl.getCommunicationValue();
                 transitionImpl.getChannel().send(payload);
             }
 
