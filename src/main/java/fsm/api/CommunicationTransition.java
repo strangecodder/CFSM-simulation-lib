@@ -6,6 +6,6 @@ public interface CommunicationTransition<E>  extends Transition<E> {
     CommunicationType getCommunicationType();
 
     Channel<?> getChannel();
-
-    Object getSendValue();
+    
+    Object getCommunicationValue();
 }
