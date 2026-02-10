@@ -9,9 +9,8 @@ import fsm.core.CommunicationFiniteStateMachineImpl;
 import fsm.exceptions.DeadlockException;
 import fsm.core.CommunicationType;
 import fsm.core.Context;
-import org.deckfour.xes.model.XEvent;
+import fsm.logger.XesLogger;
 import org.deckfour.xes.model.XTrace;
-import org.deckfour.xes.model.impl.XAttributeLiteralImpl;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +23,7 @@ public class CFSMRunner<E,C> extends SimProcess {
     private ModellingBarrier barrier;
 
     private ModelRunner modelRunner;
+    private XesLogger xesLogger;
     private XTrace trace;
     private boolean traceFlag = false;
 
@@ -41,6 +41,7 @@ public class CFSMRunner<E,C> extends SimProcess {
         this.processName = processName;
         this.trace = trace;
         this.traceFlag = true;
+        xesLogger = new XesLogger();
     }
 
     public CFSMRunner(ModelRunner owner,
@@ -118,19 +119,8 @@ public class CFSMRunner<E,C> extends SimProcess {
                 transition.getChannel().send(payload);
             }
 
-            XEvent event;
             if( traceFlag ){
-                event = modelRunner.factory.createEvent();
-                event.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", transition.getEvent().toString()));
-                event.getAttributes().put("concept:position", new XAttributeLiteralImpl("concept:position", currentState.getStateName()));
-                long startEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble();
-
-                event.getAttributes().put("timestamp:start", modelRunner.factory.createAttributeTimestamp("timestamp:end", startEvent, null));
-                if( transition.getDelay()!=null ){
-                    long endTime = modelRunner.getStartDateTime().getTime() + transition.getDelay().getDelayValue();
-                    event.getAttributes().put("timestamp:end", modelRunner.factory.createAttributeTimestamp("timestamp:end", endTime, null));
-                }
-                trace.add(event);
+                xesLogger.logEvent(modelRunner,transition,currentState,trace);
             }
 
             if (transition.getDelay() != null) {
