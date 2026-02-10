@@ -5,11 +5,13 @@
 * Java 17
 * Desmo-j 2.5.1
 * Maven 3.9.12
+* OpenXes 2.16
+* Spex 1.0
 ## Установка
 Склонируйте репозиторий
 
 ~~~~
-git https://git.cs.hse.ru/ardesukhov/fsm-lib.git
+git clone https://git.cs.hse.ru/ardesukhov/fsm-lib.git
 cd fsm-lib
 ~~~~
 Соберите jar файл с помощью maven
