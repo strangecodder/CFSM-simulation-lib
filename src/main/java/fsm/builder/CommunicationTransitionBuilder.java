@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBuilder<E,C>> extends AbstractTransitionBuilder<E,C,Root> {
     private Channel<?> channelImpl;
     private CommunicationType communicationType;
-    private Object sendObject;
+    private Object communicationValue;
 
     public CommunicationTransitionBuilder(String sourceStateName,Root root) {
         super(sourceStateName,root);
@@ -41,14 +41,15 @@ public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBu
 
         communicationType = CommunicationType.SEND;
 
-        sendObject = payload;
+        communicationValue = payload;
 
         return this;
     }
 
-    public CommunicationTransitionBuilder<E,C,Root> listenOn(Channel<?> channelImpl){
+    public CommunicationTransitionBuilder<E,C,Root> listenOn(Channel<?> channelImpl, Object payload){
         this.channelImpl = channelImpl;
         communicationType = CommunicationType.RECEIVE;
+        communicationValue = payload;
         return this;
     }
 
@@ -58,12 +59,12 @@ public class CommunicationTransitionBuilder<E, C,Root extends CommunicationFSMBu
         delay = null;
         communicationType = null;
         channelImpl = null;
-        sendObject = null;
+        communicationValue = null;
     }
 
     @SuppressWarnings("unchecked")
     public StateBuilder<E,C,Root,CommunicationTransitionBuilder<E,C,Root>> endConfigure(){
-        CommunicationTransitionImpl<E> transition= new CommunicationTransitionImpl<>( sourceStateName, destinationStateName, event, delay,communicationType, channelImpl,sendObject );
+        CommunicationTransitionImpl<E> transition= new CommunicationTransitionImpl<>( sourceStateName, destinationStateName, event, delay,communicationType, channelImpl,communicationValue);
 
         root.addTransition(transition);
 
