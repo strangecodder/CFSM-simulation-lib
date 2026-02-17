@@ -53,9 +53,9 @@ public class CFSMRunner<E,C> extends AbstractRunner<E,C> {
 
         List<CommunicationTransition<E>> transitionImpls = cfsm.getTransitions(currentState.getStateName());
 
-        if (transitionImpls.isEmpty()) {
-            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
-        }
+//        if (transitionImpls.isEmpty()) {
+//            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
+//        }
 
         List<CommunicationTransition<E>> communicationTransitionImpls = transitionImpls.stream()
                 .filter(t -> t.getChannel() != null)
