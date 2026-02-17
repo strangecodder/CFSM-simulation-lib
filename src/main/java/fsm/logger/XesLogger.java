@@ -3,7 +3,10 @@ package fsm.logger;
 import fsm.api.State;
 import fsm.api.Transition;
 import fsm.api.playback.modelling.ModelRunner;
+import org.deckfour.xes.factory.XFactory;
+import org.deckfour.xes.factory.XFactoryRegistry;
 import org.deckfour.xes.model.XEvent;
+import org.deckfour.xes.model.XLog;
 import org.deckfour.xes.model.XTrace;
 import org.deckfour.xes.model.impl.XAttributeLiteralImpl;
 import org.deckfour.xes.out.XesXmlSerializer;
@@ -14,18 +17,37 @@ import java.util.concurrent.TimeUnit;
 
 public class XesLogger {
 
+    private XFactory factory;
+    private XLog log;
+
+    public XesLogger() {
+
+    }
+
+    public XesLogger(String modelName) {
+        factory = XFactoryRegistry.instance().currentDefault();
+        log = factory.createLog();
+        log.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", modelName));
+    }
+
+    public XTrace createTrace(String traceName){
+        XTrace trace = factory.createTrace();
+        log.add(trace);
+        trace.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", traceName));
+        return trace;
+    }
+
     public void logEvent(ModelRunner modelRunner, Transition<?> transition, State<?,?> currentState, XTrace trace) {
-        XEvent event = modelRunner.factory.createEvent();
+        XEvent event = factory.createEvent();
         event.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", transition.getEvent().toString()));
         event.getAttributes().put("concept:position", new XAttributeLiteralImpl("concept:position", currentState.getStateName()));
 
         long startEvent = modelRunner.getStartDateTime().getTime() + (long) modelRunner.getModel().presentTime().getTimeAsDouble()*1000;
 
-        event.getAttributes().put("timestamp:start", modelRunner.factory.createAttributeTimestamp("timestamp:start", startEvent, null));
+        event.getAttributes().put("timestamp:start", factory.createAttributeTimestamp("timestamp:start", startEvent, null));
         if( transition.getDelay()!=null ){
-            long d = transition.getDelay().getDelayValue();
             long endTime = startEvent + TimeUnit.MILLISECONDS.convert(transition.getDelay().getDelayValue(),transition.getDelay().getTimeUnit());
-            event.getAttributes().put("timestamp:end", modelRunner.factory.createAttributeTimestamp("timestamp:end", endTime, null));
+            event.getAttributes().put("timestamp:end", factory.createAttributeTimestamp("timestamp:end", endTime, null));
         }
         trace.add(event);
     }
@@ -35,6 +57,15 @@ public class XesLogger {
             XesXmlSerializer serializer = new XesXmlSerializer();
 
             serializer.serialize(modelRunner.log, fileOutputStream);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void createXesFile(String path) {
+        try (FileOutputStream fileOutputStream = new FileOutputStream(path)) {
+            XesXmlSerializer serializer = new XesXmlSerializer();
+            serializer.serialize(log, fileOutputStream);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
