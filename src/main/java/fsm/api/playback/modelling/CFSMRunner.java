@@ -14,6 +14,7 @@ import org.deckfour.xes.model.XTrace;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 public class CFSMRunner<E,C> extends SimProcess {
     private String processName;
@@ -32,7 +33,7 @@ public class CFSMRunner<E,C> extends SimProcess {
                       String name,
                       boolean showInTrace,
                       CommunicationFiniteStateMachineImpl<E,C> cfsm,
-                      C context,String processName,XTrace trace) {
+                      C context,String processName,XTrace trace,XesLogger xesLogger) {
         super(owner, name, showInTrace);
         modelRunner = owner;
         this.cfsm = cfsm;
@@ -42,7 +43,7 @@ public class CFSMRunner<E,C> extends SimProcess {
         this.processName = processName;
         this.trace = trace;
         this.traceFlag = true;
-        xesLogger = new XesLogger();
+        this.xesLogger = xesLogger;
     }
 
     public CFSMRunner(ModelRunner owner,
@@ -82,9 +83,10 @@ public class CFSMRunner<E,C> extends SimProcess {
 
         List<CommunicationTransition<E>> transitions = cfsm.getTransitions(currentState.getStateName());
 
-        if (transitions.isEmpty()) {
-            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
-        }
+        //
+//        if (transitions.isEmpty()) {
+//            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
+//        }
 
         List<CommunicationTransition<E>> communicationTransitions = transitions.stream()
                 .filter(t -> t.getChannel() != null)
@@ -110,8 +112,10 @@ public class CFSMRunner<E,C> extends SimProcess {
                 if (transition.getChannel().getQueue().isEmpty()) {
                     return false;
                 } else {
-                    if (!transition.getChannel().poll().equals( transition.getCommunicationValue() ) ) {
-                        return false;
+                    Object payload = transition.getChannel().getQueue().poll();
+                    if (!Objects.equals(payload, transition.getCommunicationValue())) {
+                        System.out.println("Exec exception");
+                        throw new DeadlockException(processName,currentState.getStateName(),transition.getCommunicationValue(),payload);
                     }
                 }
 
