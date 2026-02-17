@@ -3,11 +3,9 @@ package fsm.api.playback.modelling;
 import desmoj.core.simulator.Model;
 import desmoj.core.simulator.TimeSpan;
 import fsm.core.CommunicationFiniteStateMachineImpl;
+import fsm.logger.XesLogger;
 import org.deckfour.xes.factory.XFactory;
-import org.deckfour.xes.factory.XFactoryRegistry;
 import org.deckfour.xes.model.XLog;
-import org.deckfour.xes.model.XTrace;
-import org.deckfour.xes.model.impl.XAttributeLiteralImpl;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -22,17 +20,16 @@ public class ModelRunner extends Model {
     public XFactory factory;
     public XLog log;
 
+    private XesLogger logger;
     private boolean traceFlag;
 
     public ModelRunner(String modelName, boolean traceFlag, boolean debugFlag) {
         super(null, modelName, false, debugFlag);
         barrier = new ModellingBarrier();
         runners = new ArrayList<>();
-        factory = XFactoryRegistry.instance().currentDefault();
         this.traceFlag = traceFlag;
         if( traceFlag ) {
-            log = factory.createLog();
-            log.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", modelName));
+            logger = new XesLogger(modelName);
         }
     }
 
@@ -64,14 +61,15 @@ public class ModelRunner extends Model {
         return startTime;
     }
 
+    public XesLogger getLogger() {
+        return logger;
+    }
+
     @SuppressWarnings("unchecked")
     public void  scheduleProcess(CommunicationFiniteStateMachineImpl<?,?> cfsm, Object context, String name, TimeSpan timeSpan) {
         CFSMRunner<?,?> runner;
         if( traceFlag ){
-            XTrace trace = factory.createTrace();
-            log.add(trace);
-            trace.getAttributes().put("concept:name", new XAttributeLiteralImpl("concept:name", name));
-            runner = new CFSMRunner(this,name,true,cfsm,context, name,trace);
+            runner = new CFSMRunner(this,name,true,cfsm,context, name, logger.createTrace(name),logger);
         }else {
             runner = new CFSMRunner(this,name,true,cfsm,context, name);
         }
