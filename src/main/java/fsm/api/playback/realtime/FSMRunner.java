@@ -48,17 +48,17 @@ public class FSMRunner<E,C> extends AbstractRunner<E,C> {
 
         List<Transition<E>> transitionImpls = new ArrayList<>( fsm.getTransitions(currentState.getStateName()) );
 
-        if( transitionImpls.isEmpty() ){
-            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
-        }
+//        if( transitionImpls.isEmpty() ){
+//            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
+//        }
 
         List<Transition<E>> availableTransitionImpls = transitionImpls.stream()
                                  .filter(t->t.getEvent().equals(context.getCurrentEvent()))
                                  .toList();
 
-        if( availableTransitionImpls.isEmpty() ){
-            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
-        }
+//        if( availableTransitionImpls.isEmpty() ){
+//            throw new DeadlockException("Произошёл deadlock в состоянии " + currentState.getStateName());
+//        }
 
         // todo: придумать тут исключение НКА
         if( availableTransitionImpls.size() > 1 ){
