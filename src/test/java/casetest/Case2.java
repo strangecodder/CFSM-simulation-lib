@@ -85,7 +85,7 @@ public class Case2 {
         experiment.start();
         experiment.finish();
 
-        new XesLogger().createXesFile(modelRunner,"xesNew.xes");
+        modelRunner.getLogger().createXesFile("xesNew.xes");
     }
 
     public static void main(String[] args) {
