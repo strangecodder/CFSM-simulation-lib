@@ -93,7 +93,7 @@ public class CFSMRunner<E,C> extends SimProcess {
                 .toList();
 
         if (!communicationTransitions.isEmpty()) {
-            List<CommunicationTransition<E>> priorityTransition = communicationTransitions.stream()
+            List<CommunicationTransition<E>> priorityTransition = transitions.stream()
                     .sorted(Comparator
                             .comparing((CommunicationTransition<E> tr)->tr.getCommunicationType()!=null && tr.getCommunicationType() == cfsm.getCommunicationPriority())
                             .reversed()).toList();
@@ -103,6 +103,8 @@ public class CFSMRunner<E,C> extends SimProcess {
                     return;
                 }
             }
+        }else if( transitions.size() == 1 ){
+            transitionAction(transitions.get(0));
         }
     }
 
