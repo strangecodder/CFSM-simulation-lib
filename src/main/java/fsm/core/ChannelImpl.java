@@ -7,6 +7,11 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 public class ChannelImpl<P> implements Channel<P> {
     private final BlockingQueue<P> queue = new LinkedBlockingQueue<>();
+    private String name;
+
+    public ChannelImpl(String name) {
+        this.name = name;
+    }
 
     @Override
     @SuppressWarnings("unchecked")
@@ -23,5 +28,9 @@ public class ChannelImpl<P> implements Channel<P> {
     @Override
     public BlockingQueue<P> getQueue() {
         return queue;
+    }
+    @Override
+    public String getName(){
+        return "ChannelImpl";
     }
 }
