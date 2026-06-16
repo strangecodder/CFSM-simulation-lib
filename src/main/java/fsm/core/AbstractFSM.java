@@ -28,4 +28,8 @@ public abstract class AbstractFSM<E,C> implements FiniteStateMachine<E,C> {
     public State<E, C> getStateByName(String stateName) {
         return stateMap.getOrDefault(stateName, null);
     }
+
+    public  Map<String, State<E,C>> getStateMap() {
+        return stateMap;
+    }
 }
