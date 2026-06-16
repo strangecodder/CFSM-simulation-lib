@@ -1,4 +1,4 @@
-package fsm.parser;
+package fsm.scxml;
 
 import fsm.api.CommunicationTransition;
 import fsm.api.State;
@@ -32,7 +32,7 @@ public class SCXMLParser {
         for (int i = 0; i < scxmlNodes.getLength(); i++) {
             Element scxmlElement = (Element) scxmlNodes.item(i);
 
-            CommunicationFiniteStateMachineImpl machine = parseStateMachine(scxmlElement, globalChannels);
+            CommunicationFiniteStateMachineImpl<?,?> machine = parseStateMachine(scxmlElement, globalChannels);
             machines.add(machine);
         }
 
@@ -71,10 +71,10 @@ public class SCXMLParser {
                 CommunicationType communicationType;
 
                 Object value = null;
-                if(sendChannelId!=""){
+                if(!sendChannelId.isEmpty()){
                     communicationType = CommunicationType.SEND;
                     value = valueStr;
-                }else if(listenChannelId!=""){
+                }else if(!listenChannelId.isEmpty()){
                     communicationType = CommunicationType.RECEIVE;
                     value = expectedStr;
                 }else {
@@ -123,7 +123,7 @@ public class SCXMLParser {
             Element chElem = (Element) channelNodes.item(i);
             String id = chElem.getAttribute("id");
 
-            ChannelImpl<Object> channel = new ChannelImpl<>();
+            ChannelImpl<Object> channel = new ChannelImpl<>(id);
             channels.put(id, channel);
         }
         return channels;
