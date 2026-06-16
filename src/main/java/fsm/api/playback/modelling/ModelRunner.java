@@ -17,9 +17,6 @@ public class ModelRunner extends Model {
     private final List<CFSMRunner<?,?>> runners;
     private final ModellingBarrier barrier;
 
-    public XFactory factory;
-    public XLog log;
-
     private XesLogger logger;
     private boolean traceFlag;
 
