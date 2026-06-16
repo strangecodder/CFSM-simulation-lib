@@ -56,7 +56,7 @@ public class XesLogger {
         try (FileOutputStream fileOutputStream = new FileOutputStream(path)) {
             XesXmlSerializer serializer = new XesXmlSerializer();
 
-            serializer.serialize(modelRunner.log, fileOutputStream);
+            serializer.serialize(modelRunner.getLogger().log, fileOutputStream);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
