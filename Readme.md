@@ -180,3 +180,150 @@ experiment.finish(); // завершить эксперемент
 ~~~~
 new XesLogger().createXesFile(modelRunner,"fileName.xes");
 ~~~~
+
+### 4. Чтение конфигурации из SCXML
+Библиотека также поддерживает загрузку моделей описанных в формате SCXML
+
+Ниже представлен пример конфигурации системы ВКА
+
+~~~~
+<?xml version="1.0" encoding="UTF-8"?>
+<system xmlns:chan="urn:fsm:channel:1.0">
+    <chan:channels>
+        <chan:channel id="ch_sg" type="integer" capacity="0"/>
+        <chan:channel id="ch_gc" type="integer" capacity="0"/>
+        <chan:channel id="ch_cg" type="integer" capacity="0"/>
+    </chan:channels>
+    
+<!-- Sensor -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+    id="sensor"
+    initial="State_0"
+    version="1.0">
+    <state id="State_0">
+        <transition
+            event="SEND_DATA"
+            target="State_1"
+            chan:send="ch_sg"
+            chan:value="1"/>
+    </state>
+    
+    <state id="State_1">
+        <transition
+            event="TRANSIT_EVENT"
+            target="State_0"
+            chan:delay="PT0.1S"/>
+    </state>
+</scxml>
+
+<!-- Gateway -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+    id="gateway"
+    initial="State_0"
+    version="1.0">
+    <state id="State_0">
+        <transition
+            event="RECEIVE_DATA"
+            target="State_1"
+            cond="_event.data.channel == 'ch_sg' and _event.data.value == 1"
+            chan:listen="ch_sg"
+            chan:expected="1"
+            chan:delay="PT0.1S"/>
+    </state>
+    <state id="State_1">
+        <transition
+            event="FORWARD_DATA"
+            target="State_2"
+            chan:send="ch_gc"
+            chan:value="1"
+            chan:delay="PT0.2S"/>
+    </state>
+    <state id="State_2">
+    <transition
+        event="RECEIVE_ACK"
+        target="State_0"
+        cond="_event.data.channel == 'ch_cg' and _event.data.value == 2"
+        chan:listen="ch_cg"
+        chan:expected="2"
+        chan:delay="PT0.5S"/>
+    </state>
+</scxml>
+
+<!-- Cloud -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+    id="cloud"
+    initial="State_0"
+    version="1.0">
+    <state id="State_0">
+        <transition
+            event="RECEIVE_FORWARD"
+            target="State_1"
+            cond="_event.data.channel == 'ch_gc' and _event.data.value == 1"
+            chan:listen="ch_gc"
+            chan:expected="1"
+            chan:delay="PT0.5S"/>
+    </state>
+    <state id="State_1">
+    <transition
+        event="SEND_ACK"
+        target="State_0"
+        chan:send="ch_cg"
+        chan:value="2"
+        chan:delay="PT0.3S"/>
+    </state>
+    </scxml>
+</system>
+~~~~
+Так-же ниже представлен пример программы для парсинга scxml и запуска моделирования
+
+~~~~
+import desmoj.core.simulator.Experiment;
+import desmoj.core.simulator.TimeInstant;
+import desmoj.core.simulator.TimeSpan;
+import fsm.api.playback.modelling.ModelRunner;
+import fsm.core.CommunicationFiniteStateMachineImpl;
+import fsm.scxml.SCXMLParser;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+public class ExampleClass {
+    public static void main(String[] args) {
+        SCXMLParser parser = new SCXMLParser();
+        List<CommunicationFiniteStateMachineImpl> fsms;
+
+        try {
+            fsms = parser.parse("filePath.scxml");
+        } catch (Exception e) {
+            System.out.println("Ошибка парсинга файла: " + e.getMessage());
+            e.printStackTrace();
+            return;
+        }
+
+        ModelRunner modelRunner = new ModelRunner("Runner model example", true, false);
+        Experiment experiment = new Experiment("Experiment", false);
+        modelRunner.connectToExperiment(experiment);
+
+
+        int t = 1;
+        for (CommunicationFiniteStateMachineImpl fsm : fsms) {
+            modelRunner.scheduleProcess(fsm, null, fsm.getName(), new TimeSpan(t, TimeUnit.MILLISECONDS));
+            t+=3;
+        }
+
+        experiment.stop(new TimeInstant(1, TimeUnit.DAYS));
+
+        experiment.setShowProgressBar(false);
+
+        long start = System.currentTimeMillis();
+        experiment.start();
+        long end = System.currentTimeMillis();
+
+        System.out.println("Затрачено времени на расчет: " + (end - start) / 1000.0 + " с");
+        experiment.finish();
+
+        modelRunner.getLogger().createXesFile("savePath.xes");
+        modelRunner.getLogger().printLogStat(modelRunner);
+    }
+}
+~~~~
