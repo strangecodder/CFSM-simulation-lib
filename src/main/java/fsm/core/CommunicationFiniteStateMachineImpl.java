@@ -12,6 +12,18 @@ public class CommunicationFiniteStateMachineImpl<E, C> extends AbstractFSM<E,C> 
     private final CommunicationType communicationPriority = CommunicationType.RECEIVE;
     private final List<CommunicationTransition<E>> transitions;
 
+    public CommunicationFiniteStateMachineImpl(String name,
+                                               State<E, C> initialStateImpl,
+                                               Map<String, State<E, C>> stateMap,
+                                               List<CommunicationTransition<E>> transitions,
+                                               Context<C,E> context,
+                                               Map<CommunicationTransition<E>, ChannelImpl<Object>> channels) {
+        super(initialStateImpl, stateMap,context);
+        this.name = name;
+        this.channels = channels;
+        this.transitions = transitions;
+    }
+
     public CommunicationFiniteStateMachineImpl(State<E, C> initialStateImpl,
                                                Map<String, State<E, C>> stateMap,
                                                List<CommunicationTransition<E>> transitions,

@@ -41,6 +41,7 @@ public class SCXMLParser {
 
     private CommunicationFiniteStateMachineImpl parseStateMachine(Element scxmlElement, Map<String, ChannelImpl<Object>> globalChannels) {
         String initialId = scxmlElement.getAttribute("initial");
+        String machineId = scxmlElement.getAttribute("id");
 
         Map<String, State<String, Object>> stateMap = new HashMap<>();
         List<CommunicationTransition<String>> transitions = new ArrayList<>();
@@ -107,6 +108,7 @@ public class SCXMLParser {
 
         // todo: потом подумать над контекстом
         return new CommunicationFiniteStateMachineImpl(
+                machineId,
                 initialState,
                 stateMap,
                 transitions,

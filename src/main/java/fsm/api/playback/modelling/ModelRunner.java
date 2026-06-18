@@ -4,8 +4,6 @@ import desmoj.core.simulator.Model;
 import desmoj.core.simulator.TimeSpan;
 import fsm.core.CommunicationFiniteStateMachineImpl;
 import fsm.logger.XesLogger;
-import org.deckfour.xes.factory.XFactory;
-import org.deckfour.xes.model.XLog;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -23,6 +21,22 @@ public class ModelRunner extends Model {
     public ModelRunner(String modelName, boolean traceFlag, boolean debugFlag) {
         super(null, modelName, false, debugFlag);
         barrier = new ModellingBarrier();
+        runners = new ArrayList<>();
+        this.traceFlag = traceFlag;
+        if( traceFlag ) {
+            logger = new XesLogger(modelName);
+        }
+    }
+
+    public ModelRunner(String modelName, boolean traceFlag, boolean debugFlag, boolean synchronizeFlag) {
+        super(null, modelName, false, debugFlag);
+
+        if( synchronizeFlag ) {
+            barrier = new ModellingBarrier();
+        }else {
+            barrier = null;
+        }
+
         runners = new ArrayList<>();
         this.traceFlag = traceFlag;
         if( traceFlag ) {
@@ -72,9 +86,13 @@ public class ModelRunner extends Model {
         }
 
         runners.add(runner);
+
+        if( barrier != null ) {
+            barrier.incrementProcessNumber();
+            runner.addBarrier(barrier);
+        }
+
         runner.activate(timeSpan);
-        // todo: исправить инкремент именно во время активации
-        barrier.incrementProcessNumber();
-        runner.addBarrier(barrier);
+
     }
 }
