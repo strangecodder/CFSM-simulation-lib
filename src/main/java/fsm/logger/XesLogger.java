@@ -13,6 +13,8 @@ import org.deckfour.xes.out.XesXmlSerializer;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class XesLogger {
@@ -52,11 +54,12 @@ public class XesLogger {
         trace.add(event);
     }
 
-    public void createXesFile(ModelRunner modelRunner, String path) {
+    public XLog createXesFile(ModelRunner modelRunner, String path) {
         try (FileOutputStream fileOutputStream = new FileOutputStream(path)) {
             XesXmlSerializer serializer = new XesXmlSerializer();
 
             serializer.serialize(modelRunner.getLogger().log, fileOutputStream);
+            return modelRunner.getLogger().log;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -68,6 +71,42 @@ public class XesLogger {
             serializer.serialize(log, fileOutputStream);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    public void printLogStat(ModelRunner modelRunner){
+        System.out.println("\n СТАТИСТИКА ПО ЛОГУ ");
+        XLog localLog = modelRunner.getLogger().log;
+        Map<String, Map<String, Integer>> stats = new HashMap<>();
+
+        for (XTrace trace : localLog) {
+            String fsmName = "defaultName";
+            if (trace.getAttributes().containsKey("concept:name")) {
+                fsmName = trace.getAttributes().get("concept:name").toString();
+            }
+
+            if (!stats.containsKey(fsmName)) {
+                stats.put(fsmName, new HashMap<>());
+            }
+
+            for (XEvent event : trace) {
+                String stateName = "Unknown";
+                if (event.getAttributes().containsKey("concept:name")) {
+                    stateName = event.getAttributes().get("concept:name").toString();
+                }
+
+                Map<String, Integer> fsmStats = stats.get(fsmName);
+                fsmStats.put(stateName, fsmStats.getOrDefault(stateName, 0) + 1);
+            }
+        }
+
+        for (Map.Entry<String, Map<String, Integer>> entry : stats.entrySet()) {
+            System.out.println("Автомат: " + entry.getKey());
+            for (Map.Entry<String, Integer> stateEntry : entry.getValue().entrySet()) {
+                System.out.printf("  - Состояние %-20s: %d раз(а)%n", stateEntry.getKey(), stateEntry.getValue());
+            }
+            System.out.println("  Всего событий: " + entry.getValue().values().stream().mapToInt(Integer::intValue).sum());
+            System.out.println();
         }
     }
 }
