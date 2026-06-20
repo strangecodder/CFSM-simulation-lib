@@ -11,8 +11,8 @@
 Склонируйте репозиторий
 
 ~~~~
-git clone https://git.cs.hse.ru/ardesukhov/fsm-lib.git
-cd fsm-lib
+git clone https://git.cs.hse.ru/edu/sse/2025_26/term-papers/Artyom-Sukhov-ardesukhov.git
+cd Artyom-Sukhov-ardesukhov
 ~~~~
 Соберите jar файл с помощью maven
 ~~~~
@@ -326,4 +326,4 @@ public class ExampleClass {
         modelRunner.getLogger().printLogStat(modelRunner);
     }
 }
-~~~~
+~~~~ 
